@@ -35,6 +35,7 @@ export function SiteHeader() {
           role="switch"
           aria-label="Вечерний свет"
           aria-checked={evening}
+          onClick={toggleLight}
         >
           <span className="light-label">
             <svg viewBox="0 0 24 24" aria-hidden="true">
