@@ -1,40 +1,57 @@
-import { CourseCard } from "@/components/course-card";
+import { InquiryForm } from "@/components/inquiry-form";
+import { LampCard } from "@/components/lamp-card";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
+
+const previews = [
+  { title: "Настольный светильник", shape: "table-lamp" },
+  { title: "Подвесной светильник", shape: "pendant-lamp" },
+  { title: "Напольный светильник", shape: "floor-lamp" },
+];
+
 export default function Home() {
   return (
-    <main className="mx-auto max-w-5xl px-5 py-12">
-      <p className="text-caption font-semibold text-primary">
-        MOKU · АВТОРСКОЕ ОСВЕЩЕНИЕ
-      </p>
-      <h1 className="mt-5 text-display font-semibold">MOKU — искусство света</h1>
-      <p className="mt-5 max-w-2xl text-body text-secondary">
-        Проект запущен. Здесь появится ваш продукт: начните с идеи, прочитайте
-        структуру и измените заголовок руками.
-      </p>
-      <section
-        className="mt-10 grid gap-5 sm:grid-cols-2"
-        aria-label="Примеры компонентов"
-      >
-        <CourseCard
-          title="Компонент с props"
-          caption="Найдите title, caption, available и compact в исходнике."
-        />
-        <CourseCard
-          title="Другой вариант"
-          caption="Вариант карточки без доступных мест."
-          available={false}
-          compact
-        />
-      </section>
-      <div className="mt-8">
-        <Button asChild>
-          <a href="/api/health">Проверить серверный маршрут</a>
-        </Button>
-      </div>
-      <p className="mt-8 text-caption text-secondary">
-        Для первого запуска база и ключ модели не нужны. PRODUCT.md, CLAUDE.md и
-        DECISIONS.md заполняются на занятиях.
-      </p>
-    </main>
+    <>
+      <SiteHeader />
+      <main>
+        <section className="hero" aria-labelledby="hero-title">
+          <div className="frame hero-inner">
+            <div className="hero-copy">
+              <p className="eyebrow">Авторское освещение</p>
+              <h1 id="hero-title">Свет для тихих вечеров</h1>
+              <p>Светильники MOKU вдохновлены японской эстетикой и красотой натуральных материалов.</p>
+              <Button asChild size="lg"><a href="#catalog">Смотреть каталог <span aria-hidden="true">↘</span></a></Button>
+            </div>
+            <div className="lamp-art hero-lamp" aria-hidden="true">
+              <span className="lamp-shade" />
+            </div>
+          </div>
+        </section>
+
+        <section id="catalog" className="frame content-section" aria-labelledby="catalog-title">
+          <h2 id="catalog-title">Каталог светильников</h2>
+          <div className="catalog-grid">
+            {previews.map((preview) => <LampCard key={preview.shape} {...preview} />)}
+          </div>
+        </section>
+
+        <section id="about" className="about" aria-labelledby="about-title">
+          <div className="frame content-section split-section">
+            <h2 id="about-title">Философия MOKU</h2>
+            <p>Нас вдохновляют простые формы, естественная фактура и мягкие тени. Мы создаём светильники для повседневных пространств, где хочется замедлиться и побыть дома.</p>
+          </div>
+        </section>
+
+        <section id="inquiry" className="frame content-section split-section" aria-labelledby="inquiry-title">
+          <div>
+            <h2 id="inquiry-title">Оставить заявку</h2>
+            <p>Пока форма работает в демонстрационном режиме. Данные проверяются на устройстве.</p>
+          </div>
+          <InquiryForm />
+        </section>
+      </main>
+      <SiteFooter />
+    </>
   );
 }

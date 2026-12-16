@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import "./globals.css";
 export const metadata: Metadata = {
-  title: "Учебный продукт",
-  description: "Курс технической грамотности",
+  title: "MOKU — авторское освещение",
+  description: "Авторские светильники в японской эстетике.",
 };
 export default function RootLayout({
   children,
