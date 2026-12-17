@@ -9,8 +9,11 @@ const InquiryCommentContext = createContext<{
   setComment: Dispatch<SetStateAction<string>>;
 } | null>(null);
 
-export function InquiryCommentProvider({ children }: { children: ReactNode }) {
-  const [comment, setComment] = useState("");
+export function InquiryCommentProvider({ children, initialComment = "" }: {
+  children: ReactNode;
+  initialComment?: string;
+}) {
+  const [comment, setComment] = useState(initialComment);
 
   return (
     <InquiryCommentContext.Provider value={{ comment, setComment }}>

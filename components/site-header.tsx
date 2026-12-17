@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 
-export function SiteHeader() {
+export function SiteHeader({ catalog = false }: { catalog?: boolean }) {
+  const home = catalog ? "/" : "";
   const [evening, setEvening] = useState(false);
 
   useEffect(() => {
@@ -24,11 +25,11 @@ export function SiteHeader() {
     <header className="site-header">
       <div className="frame header-inner">
         <nav aria-label="Основная навигация">
-          <a href="#catalog">Коллекция</a>
-          <a href="#about">О бренде</a>
-          <a href="#materials">Материалы</a>
+          <a href={catalog ? "/catalog" : "#catalog"}>Коллекция</a>
+          <a href={`${home}#about`}>О бренде</a>
+          <a href={`${home}#materials`}>Материалы</a>
         </nav>
-        <a className="wordmark" href="#top" aria-label="MOKU — главная">MOKU</a>
+        <a className="wordmark" href={`${home}#top`} aria-label="MOKU — главная">MOKU</a>
         <button
           className="light-switch"
           type="button"

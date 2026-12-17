@@ -2,25 +2,18 @@ import { InquiryCommentProvider } from "@/components/inquiry-comment";
 import { InquiryForm } from "@/components/inquiry-form";
 import { LampCard } from "@/components/lamp-card";
 import { LightingPreview } from "@/components/lighting-preview";
-import { SiteFooter } from "@/components/site-footer";
-import { SiteHeader } from "@/components/site-header";
+import { SiteShell } from "@/components/site-shell";
 import { Button } from "@/components/ui/button";
 
-// Apply the stored light before the browser paints the first frame.
-const restoreLight = `
-  try {
-    if (localStorage.getItem("moku-light") === "evening") {
-      document.getElementById("top").dataset.light = "evening";
-    }
-  } catch {}
-`;
-
-export default function Home() {
+export default async function Home({ searchParams }: {
+  searchParams: Promise<{ light?: string | string[]; form?: string | string[]; lamp?: string | string[] }>;
+}) {
+  const { light, form, lamp } = await searchParams;
+  const lightMode = light === "day" || light === "evening" ? light : undefined;
+  const formExample = form === "error" || form === "success" ? form : undefined;
   return (
-    <InquiryCommentProvider>
-      <div id="top" className="home" suppressHydrationWarning>
-        <script dangerouslySetInnerHTML={{ __html: restoreLight }} />
-        <SiteHeader />
+    <InquiryCommentProvider initialComment={lamp === "Shoji" ? "Shoji" : undefined}>
+      <SiteShell light={lightMode}>
         <main>
           <section className="hero" aria-labelledby="hero-title">
             <div className="frame hero-inner">
@@ -54,6 +47,9 @@ export default function Home() {
           <section id="catalog" className="frame content-section" aria-labelledby="catalog-title">
             <h2 id="catalog-title">Коллекция светильников</h2>
             <LampCard />
+            <Button asChild variant="outline" className="catalog-entry">
+              <a href="/catalog">Открыть каталог</a>
+            </Button>
           </section>
           <section id="about" className="frame content-section split-section" aria-labelledby="about-title">
             <h2 id="about-title">О бренде</h2>
@@ -77,11 +73,10 @@ export default function Home() {
               <h2 id="inquiry-title">Оставить заявку</h2>
               <p>Форма работает в демонстрационном режиме. Данные проверяются на устройстве.</p>
             </div>
-            <InquiryForm />
+            <InquiryForm example={formExample} />
           </section>
         </main>
-        <SiteFooter />
-      </div>
+      </SiteShell>
     </InquiryCommentProvider>
   );
 }
