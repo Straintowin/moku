@@ -78,7 +78,7 @@ Tailwind CSS v4 читает `@theme static` в `app/globals.css`. В JSX исп
 | `--spacing-hero-title` | `clamp(1rem, 3svh, 2.5rem) 0 clamp(1.8rem, 4svh, 4rem)` | Геометрия MOKU · hero-title |
 | `--spacing-hero-rule` | `clamp(1.5rem, 4svh, 3rem)` | Геометрия MOKU · hero-rule |
 | `--spacing-hero-action` | `clamp(2rem, 5.5svh, 4rem)` | Геометрия MOKU · hero-action |
-| `--spacing-hero-action-mobile` | `1.2rem` | Геометрия MOKU · hero-action-mobile |
+| `--spacing-hero-action-mobile` | `1.35rem` | Геометрия MOKU · hero-action-mobile |
 | `--spacing-action-gap` | `1em` | Геометрия MOKU · action-gap |
 | `--spacing-action-padding` | `0.8em 2.5em` | Геометрия MOKU · action-padding |
 | `--spacing-index` | `0.55em` | Геометрия MOKU · index |
