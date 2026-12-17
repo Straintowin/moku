@@ -10,6 +10,8 @@
   --color-primary-hover: #49543e;
   --color-on-primary: var(--color-cream);
   --color-surface: var(--color-cream);
+  --color-ink: var(--color-brown);
+  --color-evening-muted: color-mix(in srgb, var(--color-wood) 24%, var(--color-brown));
   --color-muted: var(--color-beige);
   --color-secondary: var(--color-olive);
   --color-line: var(--color-beige);
@@ -129,6 +131,9 @@ body {
   --accent: var(--color-beige);
   --color-primary: var(--color-evening-primary);
   --color-primary-hover: var(--color-evening-hover);
+  --color-surface: var(--color-brown);
+  --color-ink: var(--color-cream);
+  --color-muted: var(--color-evening-muted);
 }
 
 .frame {

@@ -16,8 +16,10 @@ Tailwind CSS v4 читает `@theme static` в `app/globals.css`. В JSX исп
 | `--color-primary` | `var(--color-olive)` | Палитра и освещение MOKU |
 | `--color-primary-hover` | `#49543e` | Палитра и освещение MOKU |
 | `--color-on-primary` | `var(--color-cream)` | Палитра и освещение MOKU |
-| `--color-surface` | `var(--color-cream)` | Палитра и освещение MOKU |
-| `--color-muted` | `var(--color-beige)` | Палитра и освещение MOKU |
+| `--color-surface` | Днём `var(--color-cream)`, вечером `var(--color-brown)` | Фон вторичного действия по палитре MOKU |
+| `--color-ink` | Днём `var(--color-brown)`, вечером `var(--color-cream)` | Текст вторичного действия по палитре MOKU |
+| `--color-evening-muted` | `color-mix(in srgb, var(--color-wood) 24%, var(--color-brown))` | Затемнённый фон при наведении на вторичное действие вечером |
+| `--color-muted` | Днём `var(--color-beige)`, вечером `var(--color-evening-muted)` | Фон при наведении |
 | `--color-secondary` | `var(--color-olive)` | Палитра и освещение MOKU |
 | `--color-line` | `var(--color-beige)` | Палитра и освещение MOKU |
 | `--shadow-card` | `0 5px 25px rgb(37 30 24 / 5%)` | Тень карточки из исходной темы MOKU |

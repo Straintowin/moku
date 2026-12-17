@@ -50,6 +50,25 @@ npm run dev
 - [Результаты автоматических и ручных проверок](docs/verification.md)
 - [Визуальные правила](DESIGN.md) и [журнал решений](DECISIONS.md)
 
+## КТ-2. Экраны и состояния
+
+Запустите приложение и откройте нужный относительный адрес на локальном сервере. Состояния каталога показывают сценарии на моковых данных. Состояния отправки формы демонстрационные, данные остаются в браузере.
+
+| Экран | Состояние | URL | Скриншоты |
+| --- | --- | --- | --- |
+| Главная | Дневной свет | `/?light=day` | `home-day-375.png`, `home-day-768.png`, `home-day-1440.png` |
+| Главная | Вечерний свет | `/?light=evening` | `home-evening-375.png`, `home-evening-768.png`, `home-evening-1440.png` |
+| Главная, форма заявки | Ошибка отправки | `/?form=error#inquiry` | `home-form-error-375.png`, `home-form-error-768.png`, `home-form-error-1440.png` |
+| Главная, форма заявки | Успех отправки | `/?form=success#inquiry` | `home-form-success-375.png`, `home-form-success-768.png`, `home-form-success-1440.png` |
+| Каталог | Загрузка | `/catalog?state=loading` | `catalog-loading-375.png` |
+| Каталог | Пусто | `/catalog?state=empty` | `catalog-empty-375.png` |
+| Каталог | Ошибка | `/catalog?state=error` | `catalog-error-375.png` |
+| Каталог | Успех | `/catalog?state=success` или `/catalog` | `catalog-success-375.png`, `catalog-success-768.png`, `catalog-success-1440.png` |
+
+Главная содержит статический рассказ о Shoji и не показывает загрузку, пустоту или ошибку получения данных. Для формы нужны только ошибка и успех отправки, её обычное состояние доступно по `/#inquiry`. Каталог не содержит формы. При обычном открытии `/` сайт использует сохранённый режим освещения или дневной режим по умолчанию. Явный параметр `light` задаёт режим для открытия указанного адреса.
+
+[Все скриншоты КТ-2](docs/screens/) сняты Playwright в Chromium. Для повторной съёмки в macOS/Linux выполните `npm run build` и запустите `npm run start -- --hostname 127.0.0.1 --port 3100`. После установки Chromium во втором терминале выполните `MOKU_CAPTURE_SCREENS=1 npm run test:e2e -- kt2.spec.ts`.
+
 ## Проверки
 
 ```sh
