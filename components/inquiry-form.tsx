@@ -1,18 +1,20 @@
 "use client";
 
 import { useState } from "react";
+import { useInquiryComment } from "@/components/inquiry-comment";
 import { Button } from "@/components/ui/button";
 
 export function InquiryForm() {
-  const [checked, setChecked] = useState(false);
+  const { comment, setComment } = useInquiryComment();
+  const [checkedComment, setCheckedComment] = useState<string | null>(null);
 
   return (
     <form
       className="inquiry-form"
-      onChange={() => setChecked(false)}
+      onChange={() => setCheckedComment(null)}
       onSubmit={(event) => {
         event.preventDefault();
-        setChecked(true);
+        setCheckedComment(comment);
       }}
     >
       <label>
@@ -25,11 +27,17 @@ export function InquiryForm() {
       </label>
       <label>
         Комментарий <span>(необязательно)</span>
-        <textarea rows={3} maxLength={1000} placeholder="Какой светильник вас заинтересовал?" />
+        <textarea
+          rows={3}
+          maxLength={1000}
+          placeholder="Какой светильник вас заинтересовал?"
+          value={comment}
+          onChange={(event) => setComment(event.target.value)}
+        />
       </label>
       <Button type="submit" size="lg">Проверить заявку</Button>
       <p role="status">
-        {checked ? "Поля заполнены корректно. Заявка не отправлена." : ""}
+        {checkedComment === comment ? "Поля заполнены корректно. Заявка не отправлена." : ""}
       </p>
     </form>
   );

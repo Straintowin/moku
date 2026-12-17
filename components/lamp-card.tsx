@@ -1,5 +1,5 @@
 import { LightingPreview } from "@/components/lighting-preview";
-import { Button } from "@/components/ui/button";
+import { InquiryLink } from "@/components/inquiry-comment";
 
 export function LampCard() {
   return (
@@ -14,9 +14,7 @@ export function LampCard() {
           В светильнике Shoji этот эффект повторяет тонкая решётка.
           Её линии делят свет на прямоугольники разной высоты.
         </p>
-        <Button asChild>
-          <a href="#inquiry">Оставить заявку <span aria-hidden="true">↗</span></a>
-        </Button>
+        <InquiryLink lampName="Shoji" />
       </div>
     </article>
   );

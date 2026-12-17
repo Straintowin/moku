@@ -109,3 +109,48 @@ test("серверный маршрут доступен без ключей", a
   expect(response.ok()).toBe(true);
   expect(await response.json()).toMatchObject({ ok: true, layer: "server" });
 });
+
+test("переход из карточки Shoji заполняет только пустой комментарий", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const catalogLink = page.getByRole("article").getByRole("link", { name: "Оставить заявку" });
+  const comment = page.getByRole("textbox", { name: /Комментарий/ });
+
+  await page.getByRole("link", { name: "04 — Заявка" }).click();
+  await expect(comment).toHaveValue("");
+
+  await catalogLink.click();
+  await expect(page).toHaveURL(/#inquiry$/);
+  await expect(page.getByRole("heading", { name: "Оставить заявку" })).toBeInViewport();
+  await expect(comment).toHaveValue("Shoji");
+
+  await comment.fill("Shoji для кабинета");
+  await catalogLink.click();
+  await expect(comment).toHaveValue("Shoji для кабинета");
+
+  await comment.clear();
+  await expect(comment).toHaveValue("");
+  await page.getByRole("navigation", { name: "Навигация в подвале" })
+    .getByRole("link", { name: "Оставить заявку" }).click();
+  await expect(comment).toHaveValue("");
+
+  await page.getByRole("link", { name: "Подробнее" }).click();
+  await catalogLink.press("Enter");
+  await expect(page).toHaveURL(/#inquiry$/);
+  await expect(comment).toHaveValue("Shoji");
+
+  const name = page.getByLabel("Имя", { exact: true });
+  const email = page.getByLabel("Электронная почта");
+  const submit = page.getByRole("button", { name: "Проверить заявку" });
+  await submit.click();
+  await expect(name).toBeFocused();
+  await name.fill("Анна");
+  await email.fill("anna");
+  await submit.click();
+  await expect(email).toBeFocused();
+  await expect(page.getByRole("status")).toBeEmpty();
+  await email.fill("anna@example.com");
+  await submit.click();
+  await expect(page.getByRole("status")).toHaveText("Поля заполнены корректно. Заявка не отправлена.");
+  await expect(comment).toHaveValue("Shoji");
+});
