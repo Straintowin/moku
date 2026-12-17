@@ -64,6 +64,12 @@ npm run dev
 | Каталог | Пусто | `/catalog?state=empty` | `catalog-empty-375.png` |
 | Каталог | Ошибка | `/catalog?state=error` | `catalog-error-375.png` |
 | Каталог | Успех | `/catalog?state=success` или `/catalog` | `catalog-success-375.png`, `catalog-success-768.png`, `catalog-success-1440.png` |
+| Shoji | Дневной свет | `/catalog/shoji?light=day` | `shoji-day-375.png`, `shoji-day-768.png`, `shoji-day-1440.png` |
+| Shoji | Вечерний свет | `/catalog/shoji?light=evening` | `shoji-evening-375.png`, `shoji-evening-768.png`, `shoji-evening-1440.png` |
+| Yuhi | Дневной свет | `/catalog/yuhi?light=day` | `yuhi-day-375.png`, `yuhi-day-768.png`, `yuhi-day-1440.png` |
+| Yuhi | Вечерний свет | `/catalog/yuhi?light=evening` | `yuhi-evening-375.png`, `yuhi-evening-768.png`, `yuhi-evening-1440.png` |
+
+В коллекции на главной доступны отдельные карточки Shoji и Yuhi со ссылками на их страницы. Страницы Shoji и Yuhi используют локальные описания и фотографии. Загрузка данных, пустая выдача и ошибки сети к ним неприменимы. Из каталога и страницы товара «Оставить заявку» открывает форму с названием выбранной модели. «Проверить данные» запускает локальную проверку полей.
 
 Главная содержит статический рассказ о Shoji и не показывает загрузку, пустоту или ошибку получения данных. Для формы нужны только ошибка и успех отправки, её обычное состояние доступно по `/#inquiry`. Каталог не содержит формы. При обычном открытии `/` сайт использует сохранённый режим освещения или дневной режим по умолчанию. Явный параметр `light` задаёт режим для открытия указанного адреса.
 

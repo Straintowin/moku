@@ -1,3 +1,4 @@
+import { lamps } from "@/lib/lamps";
 import { LampCard } from "@/components/lamp-card";
 import { SiteShell } from "@/components/site-shell";
 import { Button } from "@/components/ui/button";
@@ -32,7 +33,7 @@ export default async function Catalog({ searchParams }: {
             <Button asChild><a href="/catalog">Повторить</a></Button>
           </section>
         ) : (
-          <LampCard standalone />
+          lamps.map((lamp) => <LampCard key={lamp.slug} lamp={lamp} placement="catalog" />)
         )}
       </main>
     </SiteShell>

@@ -25,11 +25,11 @@ export function SiteHeader({ catalog = false }: { catalog?: boolean }) {
     <header className="site-header">
       <div className="frame header-inner">
         <nav aria-label="Основная навигация">
-          <a href={catalog ? "/catalog" : "#catalog"}>Коллекция</a>
+          <a href="/catalog">Каталог</a>
           <a href={`${home}#about`}>О бренде</a>
           <a href={`${home}#materials`}>Материалы</a>
         </nav>
-        <a className="wordmark" href={`${home}#top`} aria-label="MOKU — главная">MOKU</a>
+        <a className="wordmark" href="/" aria-label="MOKU — главная">MOKU</a>
         <button
           className="light-switch"
           type="button"

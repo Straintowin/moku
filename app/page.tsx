@@ -1,3 +1,4 @@
+import { lamps } from "@/lib/lamps";
 import { InquiryCommentProvider } from "@/components/inquiry-comment";
 import { InquiryForm } from "@/components/inquiry-form";
 import { LampCard } from "@/components/lamp-card";
@@ -12,7 +13,7 @@ export default async function Home({ searchParams }: {
   const lightMode = light === "day" || light === "evening" ? light : undefined;
   const formExample = form === "error" || form === "success" ? form : undefined;
   return (
-    <InquiryCommentProvider initialComment={lamp === "Shoji" ? "Shoji" : undefined}>
+    <InquiryCommentProvider initialComment={lamps.find((item) => item.name === lamp)?.name}>
       <SiteShell light={lightMode}>
         <main>
           <section className="hero" aria-labelledby="hero-title">
@@ -46,9 +47,9 @@ export default async function Home({ searchParams }: {
           </section>
           <section id="catalog" className="frame content-section" aria-labelledby="catalog-title">
             <h2 id="catalog-title">Коллекция светильников</h2>
-            <LampCard />
+            {lamps.map((item) => <LampCard key={item.slug} lamp={item} />)}
             <Button asChild variant="outline" className="catalog-entry">
-              <a href="/catalog">Открыть каталог</a>
+              <a href="/catalog">Смотреть коллекцию</a>
             </Button>
           </section>
           <section id="about" className="frame content-section split-section" aria-labelledby="about-title">

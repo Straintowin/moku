@@ -647,3 +647,40 @@ h3 {
 .home .catalog-entry {
   margin-top: var(--spacing-stack);
 }
+
+.product-photo {
+  width: min(100%, 46svh);
+  justify-self: center;
+}
+
+.lighting-preview.yuhi .evening-photo {
+  mask-image: none;
+}
+
+.catalog-page .lamp-card:last-child {
+  padding-bottom: var(--spacing-stack);
+}
+
+.home .lamp-card .editorial-copy a.underline {
+  padding: 0;
+  min-height: auto;
+  text-transform: none;
+  letter-spacing: normal;
+  font: inherit;
+  text-underline-offset: 0.25em;
+}
+
+/* The shared silhouette leaves room for a soft evening halo behind Yuhi. */
+.lighting-preview.yuhi::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(ellipse at 50% 48%, var(--color-lit-ambient), transparent 70%);
+  opacity: 0;
+  transition: opacity var(--fade);
+}
+
+[data-light="evening"] .lighting-preview.yuhi::after {
+  opacity: 1;
+}

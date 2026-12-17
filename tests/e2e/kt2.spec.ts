@@ -4,6 +4,12 @@ const widths = [375, 768, 1440];
 const heightByWidth: Record<number, number> = { 375: 812, 768: 1024, 1440: 900 };
 
 const scenarios = [
+  ...["Shoji", "Yuhi"].flatMap((heading) => ["day", "evening"].map((light) => ({
+    name: `${heading.toLowerCase()}-${light}`,
+    url: `/catalog/${heading.toLowerCase()}?light=${light}`,
+    heading,
+    widths,
+  }))),
   { name: "home-day", url: "/?light=day", heading: "Shoji", widths },
   { name: "home-evening", url: "/?light=evening", heading: "Shoji", widths },
   { name: "home-form-error", url: "/?form=error#inquiry", heading: "Shoji", widths },
@@ -22,13 +28,17 @@ for (const scenario of scenarios) {
       await page.goto(scenario.url);
       await expect(page.getByRole("heading", { level: 1, name: scenario.heading })).toBeVisible();
 
+      if (scenario.url.startsWith("/catalog/")) {
+        await expect(page.locator("main img")).toHaveCount(2);
+        await expect(page.locator(".evening-photo")).toHaveCSS("opacity", scenario.name.endsWith("evening") ? "1" : "0");
+      }
       switch (scenario.name) {
         case "home-day":
         case "home-evening": {
           const evening = scenario.name === "home-evening";
           await expect(page.getByRole("switch")).toHaveAttribute("aria-checked", String(evening));
           await expect(page.locator(".hero .evening-photo")).toHaveCSS("opacity", evening ? "1" : "0");
-          const catalogLink = page.getByRole("link", { name: "Открыть каталог" });
+          const catalogLink = page.getByRole("link", { name: "Смотреть коллекцию" });
           await expect(catalogLink).toHaveCSS("color", evening ? "rgb(242, 237, 227)" : "rgb(37, 30, 24)");
           await expect(catalogLink).toHaveCSS("background-color", evening ? "rgb(37, 30, 24)" : "rgb(242, 237, 227)");
           break;
@@ -123,7 +133,7 @@ test("действия каталога возвращают к данным и 
   await page.goto("/catalog?state=error");
   await page.getByRole("link", { name: "Повторить" }).click();
   await expect(page).toHaveURL(/\/catalog$/);
-  await page.getByRole("article").getByRole("link", { name: "Оставить заявку" }).click();
+  await page.getByRole("article").filter({ hasText: "Shoji" }).getByRole("link", { name: "Оставить заявку" }).click();
   await expect(page).toHaveURL(/\?lamp=Shoji#inquiry$/);
   await expect(page.getByRole("textbox", { name: /Комментарий/ })).toHaveValue("Shoji");
 
@@ -131,3 +141,30 @@ test("действия каталога возвращают к данным и 
   await page.getByRole("link", { name: "Посмотреть Shoji" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Shoji" })).toBeVisible();
 });
+
+for (const lamp of ["Yuhi", "Shoji"]) {
+  for (const width of widths) {
+    test(`${lamp} · каталог, свет и заявка · ${width}`, async ({ page }) => {
+      await page.setViewportSize({ width, height: heightByWidth[width] });
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.goto("/");
+      const homeCard = page.getByRole("article").filter({
+        has: page.getByRole("heading", { name: lamp, exact: true }),
+      });
+      await expect(homeCard.getByRole("link", { name: `Подробнее о ${lamp}` })).toHaveAttribute("href", `/catalog/${lamp.toLowerCase()}`);
+      await page.getByRole("link", { name: "Смотреть коллекцию" }).click();
+      await expect(page.getByRole("article")).toHaveCount(2);
+      await page.getByRole("link", { name: `Подробнее о ${lamp}` }).click();
+      await expect(page.getByRole("heading", { level: 1, name: lamp })).toBeVisible();
+      const bounds = await page.locator("main img").first().boundingBox();
+      await page.getByRole("switch").click();
+      await expect(page.locator(".evening-photo")).toHaveCSS("opacity", "1");
+      expect(await page.locator(".evening-photo").boundingBox()).toEqual(bounds);
+      await page.getByRole("banner").getByRole("link", { name: "Каталог" }).click();
+      await expect(page).toHaveURL(/\/catalog$/);
+      await page.getByRole("link", { name: `Подробнее о ${lamp}` }).click();
+      await page.getByRole("article").getByRole("link", { name: "Оставить заявку" }).click();
+      await expect(page.getByRole("textbox", { name: /Комментарий/ })).toHaveValue(lamp);
+    });
+  }
+}

@@ -47,7 +47,7 @@ export function InquiryForm({ example }: { example?: "error" | "success" }) {
           onChange={(event) => setComment(event.target.value)}
         />
       </label>
-      <Button type="submit" size="lg">Проверить заявку</Button>
+      <Button type="submit" size="lg">Проверить данные</Button>
       <p role={showExample ? undefined : "status"}>
         {checkedComment === comment ? "Поля заполнены корректно. Заявка не отправлена." : ""}
       </p>

@@ -1,11 +1,12 @@
+import { lamps, type Lamp } from "@/lib/lamps";
 import Image from "next/image";
 
-export function LightingPreview({ detail = false }: { detail?: boolean }) {
+export function LightingPreview({ detail = false, lamp = lamps[0] }: { detail?: boolean; lamp?: Lamp }) {
   return (
-    <div className="lighting-preview">
+    <div className={`lighting-preview ${lamp.slug}`}>
       <Image
-        src="/images/lamp-off.png"
-        alt={detail ? "Детали решётки Shoji" : "Светильник Shoji с тонкой деревянной решёткой"}
+        src={`/images/${lamp.photo}-off.png`}
+        alt={detail ? "Детали решётки Shoji" : lamp.alt}
         width={1024}
         height={1536}
         preload={!detail}
@@ -13,7 +14,7 @@ export function LightingPreview({ detail = false }: { detail?: boolean }) {
       />
       <Image
         className="evening-photo"
-        src="/images/lamp-on.png"
+        src={`/images/${lamp.photo}-on.png`}
         alt=""
         width={1024}
         height={1536}

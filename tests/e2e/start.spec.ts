@@ -6,7 +6,7 @@ test("главная страница и навигация по раздела�
   await expect(page.getByRole("heading", { level: 1, name: "Shoji" })).toBeVisible();
   const navigation = page.getByRole("navigation", { name: "Основная навигация" });
   for (const [link, target] of [
-    ["Коллекция", "catalog"],
+
     ["О бренде", "about"],
     ["Материалы", "materials"],
   ]) {
@@ -15,13 +15,17 @@ test("главная страница и навигация по раздела�
     await expect(page.locator(`#${target} h2`)).toBeInViewport();
   }
 
+  await navigation.getByRole("link", { name: "Каталог" }).click();
+  await expect(page).toHaveURL(/\/catalog$/);
+  await page.getByRole("link", { name: "MOKU — главная" }).click();
+  await expect(page).toHaveURL("/");
   const index = page.getByRole("navigation", { name: "Разделы страницы" });
   for (const [position, target] of ["top", "catalog", "about", "inquiry"].entries()) {
     await index.getByRole("link").nth(position).click();
     await expect(page).toHaveURL(new RegExp(`#${target}$`));
   }
   await page.getByRole("link", { name: "Прокрутить к коллекции" }).click();
-  await expect(page.getByRole("article").getByRole("heading", { name: "Shoji" })).toBeVisible();
+  await expect(page.getByRole("article").filter({ has: page.getByRole("heading", { name: "Shoji", exact: true }) }).getByRole("heading", { name: "Shoji" })).toBeVisible();
   await expect(page).toHaveURL(/#catalog$/);
 });
 
@@ -72,8 +76,8 @@ test("лампа и навигация помещаются на узких эк
     }
   }
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.getByRole("link", { name: "Подробнее" }).click();
-  await page.getByRole("article").getByRole("link", { name: "Оставить заявку" }).click();
+  await page.getByRole("link", { name: "Подробнее", exact: true }).click();
+  await page.getByRole("article").filter({ has: page.getByRole("heading", { name: "Shoji", exact: true }) }).getByRole("link", { name: "Оставить заявку" }).click();
   await expect(page.getByRole("heading", { name: "Оставить заявку" })).toBeInViewport();
   await expect(page.getByRole("switch")).toBeInViewport({ ratio: 1 });
   expect((await page.getByRole("banner").boundingBox())?.y).toBe(0);
@@ -90,7 +94,7 @@ test("форма на узком экране проверяет поля лок
 
   const name = page.getByLabel("Имя", { exact: true });
   const email = page.getByLabel("Электронная почта");
-  const submit = page.getByRole("button", { name: "Проверить заявку" });
+  const submit = page.getByRole("button", { name: "Проверить данные" });
   await submit.click();
   await expect(name).toBeFocused();
   await name.fill("Анна");
@@ -113,7 +117,7 @@ test("серверный маршрут доступен без ключей", a
 test("переход из карточки Shoji заполняет только пустой комментарий", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  const catalogLink = page.getByRole("article").getByRole("link", { name: "Оставить заявку" });
+  const catalogLink = page.getByRole("article").filter({ has: page.getByRole("heading", { name: "Shoji", exact: true }) }).getByRole("link", { name: "Оставить заявку" });
   const comment = page.getByRole("textbox", { name: /Комментарий/ });
 
   await page.getByRole("link", { name: "04 — Заявка" }).click();
@@ -134,14 +138,14 @@ test("переход из карточки Shoji заполняет только
     .getByRole("link", { name: "Оставить заявку" }).click();
   await expect(comment).toHaveValue("");
 
-  await page.getByRole("link", { name: "Подробнее" }).click();
+  await page.getByRole("link", { name: "Подробнее", exact: true }).click();
   await catalogLink.press("Enter");
   await expect(page).toHaveURL(/#inquiry$/);
   await expect(comment).toHaveValue("Shoji");
 
   const name = page.getByLabel("Имя", { exact: true });
   const email = page.getByLabel("Электронная почта");
-  const submit = page.getByRole("button", { name: "Проверить заявку" });
+  const submit = page.getByRole("button", { name: "Проверить данные" });
   await submit.click();
   await expect(name).toBeFocused();
   await name.fill("Анна");
