@@ -71,7 +71,7 @@
   --spacing-hero-title: clamp(1rem, 3svh, 2.5rem) 0 clamp(1.8rem, 4svh, 4rem);
   --spacing-hero-rule: clamp(1.5rem, 4svh, 3rem);
   --spacing-hero-action: clamp(2rem, 5.5svh, 4rem);
-  --spacing-hero-action-mobile: 1.2rem;
+  --spacing-hero-action-mobile: 1.35rem;
   --spacing-action-gap: 1em;
   --spacing-action-padding: 0.8em 2.5em;
   --spacing-index: 0.55em;
