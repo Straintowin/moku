@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-const widths = [375, 768, 1440];
-const heightByWidth: Record<number, number> = { 375: 812, 768: 1024, 1440: 900 };
+const widths = [375, 768, 1024, 1440];
+const heightByWidth: Record<number, number> = { 375: 812, 768: 1024, 1024: 900, 1440: 900 };
 
 const scenarios = [
   ...["Shoji", "Yuhi"].flatMap((heading) => ["day", "evening"].map((light) => ({
@@ -12,8 +12,8 @@ const scenarios = [
   }))),
   { name: "home-day", url: "/?light=day", heading: "Shoji", widths },
   { name: "home-evening", url: "/?light=evening", heading: "Shoji", widths },
-  { name: "home-form-error", url: "/?form=error#inquiry", heading: "Shoji", widths },
-  { name: "home-form-success", url: "/?form=success#inquiry", heading: "Shoji", widths },
+  { name: "home-form-error", url: "/order-preview?form=error", heading: "Проверка данных заказа", widths },
+  { name: "home-form-success", url: "/order-preview?form=success", heading: "Проверка данных заказа", widths },
   { name: "catalog-loading", url: "/catalog?state=loading", heading: "Коллекция светильников", widths: [375] },
   { name: "catalog-empty", url: "/catalog?state=empty", heading: "Коллекция светильников", widths: [375] },
   { name: "catalog-error", url: "/catalog?state=error", heading: "Коллекция светильников", widths: [375] },
@@ -37,18 +37,18 @@ for (const scenario of scenarios) {
         case "home-evening": {
           const evening = scenario.name === "home-evening";
           await expect(page.getByRole("switch")).toHaveAttribute("aria-checked", String(evening));
-          await expect(page.locator(".hero .evening-photo")).toHaveCSS("opacity", evening ? "1" : "0");
-          const catalogLink = page.getByRole("link", { name: "Смотреть коллекцию" });
+          await expect(page.locator("#shoji .evening-photo")).toHaveCSS("opacity", evening ? "1" : "0");
+          const catalogLink = page.getByRole("link", { name: "Заказать Shoji" });
           await expect(catalogLink).toHaveCSS("color", evening ? "rgb(242, 237, 227)" : "rgb(37, 30, 24)");
           await expect(catalogLink).toHaveCSS("background-color", evening ? "rgb(37, 30, 24)" : "rgb(242, 237, 227)");
           break;
         }
         case "home-form-error":
           await expect(page.getByRole("main").getByRole("alert")).toContainText("Демо ошибки отправки");
-          await expect(page.getByRole("link", { name: "начните заново" })).toHaveAttribute("href", "/#inquiry");
+          await expect(page.getByRole("link", { name: "начните заново" })).toHaveAttribute("href", "/order-preview");
           break;
         case "home-form-success":
-          await expect(page.getByRole("status")).toHaveText("Демо успешной отправки. Заявка не отправлена.");
+          await expect(page.getByRole("status")).toHaveText("Демо успешной отправки. Заказ не оформлен.");
           break;
         case "catalog-loading":
           await expect(page.getByRole("status")).toHaveText("Загружаем коллекцию…");
@@ -79,7 +79,7 @@ for (const scenario of scenarios) {
           if (outside) problems.push(`Текст вне экрана: ${element.textContent?.trim()}`);
         }
         function visibleBounds(element: Element) {
-          if (element.matches(".hero-title h1")) {
+          if (element.matches(".hero-title .collection-model-title")) {
             const range = document.createRange();
             range.selectNodeContents(element);
             return range.getBoundingClientRect();
@@ -93,9 +93,9 @@ for (const scenario of scenarios) {
             && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
         }
         for (const selectors of [
-          [".header-inner nav", ".header-inner .wordmark", ".light-switch"],
-          [".hero-title h1", ".hero-description p", ".hero-description a", ".hero-inner > .lighting-preview", ".section-index", ".hero-foot"],
-          [".lamp-card .detail-photo", ".lamp-card .editorial-copy"],
+          [".header-inner > nav", ".header-inner .wordmark", ".account-links", ".light-switch"],
+          [".hero-title .collection-model-title", ".hero-description p", ".hero-description a", ".hero-inner > .lighting-preview", ".section-index", ".hero-foot"],
+          [".lamp-card .product-photo", ".lamp-card .editorial-copy"],
         ]) {
           for (let i = 0; i < selectors.length; i++) {
             const first = document.querySelector(selectors[i]);
@@ -133,8 +133,8 @@ test("действия каталога возвращают к данным и 
   await page.goto("/catalog?state=error");
   await page.getByRole("link", { name: "Повторить" }).click();
   await expect(page).toHaveURL(/\/catalog$/);
-  await page.getByRole("article").filter({ hasText: "Shoji" }).getByRole("link", { name: "Оставить заявку" }).click();
-  await expect(page).toHaveURL(/\?lamp=Shoji#inquiry$/);
+  await page.getByRole("article").filter({ hasText: "Shoji" }).getByRole("link", { name: "Заказать" }).click();
+  await expect(page).toHaveURL(/\/order-preview\?lamp=shoji$/);
   await expect(page.getByRole("textbox", { name: /Комментарий/ })).toHaveValue("Shoji");
 
   await page.goto("/catalog?state=empty");
@@ -148,11 +148,9 @@ for (const lamp of ["Yuhi", "Shoji"]) {
       await page.setViewportSize({ width, height: heightByWidth[width] });
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.goto("/");
-      const homeCard = page.getByRole("article").filter({
-        has: page.getByRole("heading", { name: lamp, exact: true }),
-      });
+      const homeCard = page.locator(`#${lamp.toLowerCase()}`);
       await expect(homeCard.getByRole("link", { name: `Подробнее о ${lamp}` })).toHaveAttribute("href", `/catalog/${lamp.toLowerCase()}`);
-      await page.getByRole("link", { name: "Смотреть коллекцию" }).click();
+      await page.goto("/catalog");
       await expect(page.getByRole("article")).toHaveCount(2);
       await page.getByRole("link", { name: `Подробнее о ${lamp}` }).click();
       await expect(page.getByRole("heading", { level: 1, name: lamp })).toBeVisible();
@@ -161,9 +159,9 @@ for (const lamp of ["Yuhi", "Shoji"]) {
       await expect(page.locator(".evening-photo")).toHaveCSS("opacity", "1");
       expect(await page.locator(".evening-photo").boundingBox()).toEqual(bounds);
       await page.getByRole("banner").getByRole("link", { name: "Каталог" }).click();
-      await expect(page).toHaveURL(/\/catalog$/);
+      await expect(page).toHaveURL(/#catalog$/);
       await page.getByRole("link", { name: `Подробнее о ${lamp}` }).click();
-      await page.getByRole("article").getByRole("link", { name: "Оставить заявку" }).click();
+      await page.getByRole("article").getByRole("link", { name: "Заказать" }).click();
       await expect(page.getByRole("textbox", { name: /Комментарий/ })).toHaveValue(lamp);
     });
   }

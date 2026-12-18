@@ -1,0 +1,102 @@
+{
+  "profile_a": {
+    "http": 200,
+    "rows": 1
+  },
+  "profile_b": {
+    "http": 200,
+    "rows": 1
+  },
+  "profile_admin": {
+    "http": 200,
+    "rows": 1
+  },
+  "anon": {
+    "http": 401,
+    "code": "42501"
+  },
+  "create_a": {
+    "http": 201,
+    "rows": 1
+  },
+  "create_b": {
+    "http": 201,
+    "rows": 1
+  },
+  "own_read": {
+    "http": 200,
+    "rows": 1
+  },
+  "foreign_read": {
+    "http": 200,
+    "rows": 0
+  },
+  "foreign_edit": {
+    "http": 200,
+    "rows": 0
+  },
+  "owner_b_recheck": {
+    "http": 200,
+    "rows": 1
+  },
+  "role_escalation": {
+    "http": 403,
+    "code": "42501"
+  },
+  "role_recheck": {
+    "http": 200,
+    "rows": 1
+  },
+  "direct_status": {
+    "http": 403,
+    "code": "42501"
+  },
+  "rpc_status_client": {
+    "http": 403,
+    "code": "42501"
+  },
+  "validation_post": {
+    "http": 400,
+    "code": "23514"
+  },
+  "validation_patch": {
+    "http": 400,
+    "code": "23514"
+  },
+  "own_update": {
+    "http": 200,
+    "rows": 1
+  },
+  "admin_reads_both": {
+    "http": 200,
+    "rows": 2
+  },
+  "admin_status": {
+    "http": 200
+  },
+  "owner_sees_status": {
+    "http": 200,
+    "rows": 1
+  },
+  "cleanup_a": {
+    "http": 200,
+    "rows": 1
+  },
+  "cleanup_b": {
+    "http": 200,
+    "rows": 1
+  },
+  "deleted_read": {
+    "http": 200,
+    "rows": 0
+  },
+  "logout_a": {
+    "ok": true
+  },
+  "logout_b": {
+    "ok": true
+  },
+  "logout_admin": {
+    "ok": true
+  }
+}

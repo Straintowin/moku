@@ -16,17 +16,20 @@ test("главная страница и навигация по раздела�
   }
 
   await navigation.getByRole("link", { name: "Каталог" }).click();
-  await expect(page).toHaveURL(/\/catalog$/);
+  await expect(page).toHaveURL(/#catalog$/);
+  await expect(navigation.getByRole("link", { name: "Каталог" })).toHaveAttribute("aria-current", "location");
+  const index = page.getByRole("navigation", { name: "Модели коллекции" });
+  await expect(index.getByRole("link")).toHaveCount(2);
+  await index.getByRole("link", { name: "02 — Yuhi" }).click();
+  await expect(page).toHaveURL(/#yuhi$/);
+  await expect(index.getByRole("link", { name: "02 — Yuhi" })).toHaveAttribute("aria-current", "location");
+  await expect(page.getByRole("heading", { name: "Yuhi", exact: true })).toBeInViewport();
+  await page.locator("#shoji").evaluate(el => el.scrollIntoView());
+  await expect(index.getByRole("link", { name: "01 — Shoji" })).toHaveAttribute("aria-current", "location");
+  await page.locator("#materials").evaluate(el => el.scrollIntoView());
+  await expect(index).toHaveAttribute("data-visible", "false");
   await page.getByRole("link", { name: "MOKU — главная" }).click();
   await expect(page).toHaveURL("/");
-  const index = page.getByRole("navigation", { name: "Разделы страницы" });
-  for (const [position, target] of ["top", "catalog", "about", "inquiry"].entries()) {
-    await index.getByRole("link").nth(position).click();
-    await expect(page).toHaveURL(new RegExp(`#${target}$`));
-  }
-  await page.getByRole("link", { name: "Прокрутить к коллекции" }).click();
-  await expect(page.getByRole("article").filter({ has: page.getByRole("heading", { name: "Shoji", exact: true }) }).getByRole("heading", { name: "Shoji" })).toBeVisible();
-  await expect(page).toHaveURL(/#catalog$/);
 });
 
 test("освещение переключается с клавиатуры без смещения и сохраняется", async ({ page }) => {
@@ -34,7 +37,7 @@ test("освещение переключается с клавиатуры бе
   const toggle = page.getByRole("switch");
   await expect(toggle).toHaveCount(1);
   await expect(toggle).not.toBeChecked();
-  const photos = page.locator(".hero img");
+  const photos = page.locator("#shoji img");
   await expect(photos).toHaveCount(2);
   await photos.evaluateAll((images) => Promise.all(images.map((img) => (img as HTMLImageElement).decode())));
   const day = photos.first();
@@ -66,31 +69,28 @@ test("лампа и навигация помещаются на узких эк
   for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [820, 1180], [1024, 768]]) {
     await page.setViewportSize({ width, height });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-    const lamp = await page.locator(".hero .lighting-preview").boundingBox();
+    const lamp = await page.locator("#shoji .lighting-preview").boundingBox();
     const index = await page.locator(".section-index").boundingBox();
-    const description = await page.locator(".hero-description p").boundingBox();
+    const description = await page.locator("#shoji .hero-description p").boundingBox();
     expect(lamp!.x).toBeGreaterThanOrEqual(0);
     expect(lamp!.x + lamp!.width).toBeLessThanOrEqual(index!.x);
     if (width <= 768) {
-      expect(index!.y + index!.height).toBeLessThan(description!.y);
+      expect(description!.y).toBeGreaterThan(lamp!.y + lamp!.height);
     }
   }
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.getByRole("link", { name: "Подробнее", exact: true }).click();
-  await page.getByRole("article").filter({ has: page.getByRole("heading", { name: "Shoji", exact: true }) }).getByRole("link", { name: "Оставить заявку" }).click();
-  await expect(page.getByRole("heading", { name: "Оставить заявку" })).toBeInViewport();
+  await page.getByRole("link", { name: "Подробнее о Shoji", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Shoji", exact: true })).toBeInViewport();
   await expect(page.getByRole("switch")).toBeInViewport({ ratio: 1 });
   expect((await page.getByRole("banner").boundingBox())?.y).toBe(0);
   await page.getByRole("switch").click();
-  await expect(page.locator(".hero .evening-photo")).toHaveCSS("transition-duration", "0s");
+  await expect(page.locator(".evening-photo")).toHaveCSS("transition-duration", "0s");
   await expect(page.getByRole("switch")).toBeChecked();
 });
 
 test("форма на узком экране проверяет поля локально", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto("/");
-  await page.getByRole("link", { name: "04 — Заявка" }).click();
-  await expect(page).toHaveURL(/#inquiry$/);
+  await page.goto("/order-preview");
 
   const name = page.getByLabel("Имя", { exact: true });
   const email = page.getByLabel("Электронная почта");
@@ -104,8 +104,8 @@ test("форма на узком экране проверяет поля лок
   await expect(page.getByRole("status")).toBeEmpty();
   await email.fill("anna@example.com");
   await submit.click();
-  await expect(page.getByRole("status")).toHaveText("Поля заполнены корректно. Заявка не отправлена.");
-  await expect(page).toHaveURL(/#inquiry$/);
+  await expect(page.getByRole("status")).toHaveText("Поля заполнены корректно. Заказ не оформлен.");
+  await expect(page).toHaveURL(/\/order-preview$/);
 });
 
 test("серверный маршрут доступен без ключей", async ({ request }) => {
@@ -114,47 +114,12 @@ test("серверный маршрут доступен без ключей", a
   expect(await response.json()).toMatchObject({ ok: true, layer: "server" });
 });
 
-test("переход из карточки Shoji заполняет только пустой комментарий", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
+test("выбор модели сохраняется при переходе к оформлению", async ({ page }) => {
   await page.goto("/");
-  const catalogLink = page.getByRole("article").filter({ has: page.getByRole("heading", { name: "Shoji", exact: true }) }).getByRole("link", { name: "Оставить заявку" });
-  const comment = page.getByRole("textbox", { name: /Комментарий/ });
-
-  await page.getByRole("link", { name: "04 — Заявка" }).click();
-  await expect(comment).toHaveValue("");
-
-  await catalogLink.click();
-  await expect(page).toHaveURL(/#inquiry$/);
-  await expect(page.getByRole("heading", { name: "Оставить заявку" })).toBeInViewport();
-  await expect(comment).toHaveValue("Shoji");
-
-  await comment.fill("Shoji для кабинета");
-  await catalogLink.click();
-  await expect(comment).toHaveValue("Shoji для кабинета");
-
-  await comment.clear();
-  await expect(comment).toHaveValue("");
-  await page.getByRole("navigation", { name: "Навигация в подвале" })
-    .getByRole("link", { name: "Оставить заявку" }).click();
-  await expect(comment).toHaveValue("");
-
-  await page.getByRole("link", { name: "Подробнее", exact: true }).click();
-  await catalogLink.press("Enter");
-  await expect(page).toHaveURL(/#inquiry$/);
-  await expect(comment).toHaveValue("Shoji");
-
-  const name = page.getByLabel("Имя", { exact: true });
-  const email = page.getByLabel("Электронная почта");
-  const submit = page.getByRole("button", { name: "Проверить данные" });
-  await submit.click();
-  await expect(name).toBeFocused();
-  await name.fill("Анна");
-  await email.fill("anna");
-  await submit.click();
-  await expect(email).toBeFocused();
-  await expect(page.getByRole("status")).toBeEmpty();
-  await email.fill("anna@example.com");
-  await submit.click();
-  await expect(page.getByRole("status")).toHaveText("Поля заполнены корректно. Заявка не отправлена.");
-  await expect(comment).toHaveValue("Shoji");
+  await expect(page.getByRole("main").locator("form")).toHaveCount(0);
+  await page.getByRole("link", { name: "Заказать Shoji" }).press("Enter");
+  await expect(page).toHaveURL(/\/order-preview\?lamp=shoji$/);
+  await expect(page.getByRole("textbox", { name: /Комментарий/ })).toHaveValue("Shoji");
+  await page.getByRole("textbox", { name: /Комментарий/ }).fill("Shoji для кабинета");
+  await expect(page.getByRole("textbox", { name: /Комментарий/ })).toHaveValue("Shoji для кабинета");
 });

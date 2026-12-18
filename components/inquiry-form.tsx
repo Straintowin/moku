@@ -1,12 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { useInquiryComment } from "@/components/inquiry-comment";
 import { Button } from "@/components/ui/button";
 
-export function InquiryForm({ example }: { example?: "error" | "success" }) {
+export function InquiryForm({ example, initialComment = "" }: {
+  example?: "error" | "success";
+  initialComment?: string;
+}) {
   const [showExample, setShowExample] = useState(Boolean(example));
-  const { comment, setComment } = useInquiryComment();
+  const [comment, setComment] = useState(initialComment);
   const [checkedComment, setCheckedComment] = useState<string | null>(null);
 
   return (
@@ -25,8 +27,8 @@ export function InquiryForm({ example }: { example?: "error" | "success" }) {
       {showExample && (
         <p className="inquiry-example" role={example === "error" ? "alert" : "status"}>
           {example === "error" ? (
-            <>Демо ошибки отправки. Проверьте имя и почту или <a href="/#inquiry">начните заново</a>.</>
-          ) : "Демо успешной отправки. Заявка не отправлена."}
+            <>Демо ошибки отправки. Проверьте имя и почту или <a href="/order-preview">начните заново</a>.</>
+          ) : "Демо успешной отправки. Заказ не оформлен."}
         </p>
       )}
       <label>
@@ -49,7 +51,7 @@ export function InquiryForm({ example }: { example?: "error" | "success" }) {
       </label>
       <Button type="submit" size="lg">Проверить данные</Button>
       <p role={showExample ? undefined : "status"}>
-        {checkedComment === comment ? "Поля заполнены корректно. Заявка не отправлена." : ""}
+        {checkedComment === comment ? "Поля заполнены корректно. Заказ не оформлен." : ""}
       </p>
     </form>
   );

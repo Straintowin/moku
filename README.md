@@ -56,22 +56,22 @@ npm run dev
 
 | Экран | Состояние | URL | Скриншоты |
 | --- | --- | --- | --- |
-| Главная | Дневной свет | `/?light=day` | `home-day-375.png`, `home-day-768.png`, `home-day-1440.png` |
-| Главная | Вечерний свет | `/?light=evening` | `home-evening-375.png`, `home-evening-768.png`, `home-evening-1440.png` |
-| Главная, форма заявки | Ошибка отправки | `/?form=error#inquiry` | `home-form-error-375.png`, `home-form-error-768.png`, `home-form-error-1440.png` |
-| Главная, форма заявки | Успех отправки | `/?form=success#inquiry` | `home-form-success-375.png`, `home-form-success-768.png`, `home-form-success-1440.png` |
+| Главная | Дневной свет | `/?light=day` | `home-day-375.png`, `home-day-768.png`, `home-day-1024.png`, `home-day-1440.png` |
+| Главная | Вечерний свет | `/?light=evening` | `home-evening-375.png`, `home-evening-768.png`, `home-evening-1024.png`, `home-evening-1440.png` |
+| Демонстрация формы | Ошибка отправки | `/order-preview?form=error` | `home-form-error-375.png`, `home-form-error-768.png`, `home-form-error-1024.png`, `home-form-error-1440.png` |
+| Демонстрация формы | Успех отправки | `/order-preview?form=success` | `home-form-success-375.png`, `home-form-success-768.png`, `home-form-success-1024.png`, `home-form-success-1440.png` |
 | Каталог | Загрузка | `/catalog?state=loading` | `catalog-loading-375.png` |
 | Каталог | Пусто | `/catalog?state=empty` | `catalog-empty-375.png` |
 | Каталог | Ошибка | `/catalog?state=error` | `catalog-error-375.png` |
-| Каталог | Успех | `/catalog?state=success` или `/catalog` | `catalog-success-375.png`, `catalog-success-768.png`, `catalog-success-1440.png` |
-| Shoji | Дневной свет | `/catalog/shoji?light=day` | `shoji-day-375.png`, `shoji-day-768.png`, `shoji-day-1440.png` |
-| Shoji | Вечерний свет | `/catalog/shoji?light=evening` | `shoji-evening-375.png`, `shoji-evening-768.png`, `shoji-evening-1440.png` |
-| Yuhi | Дневной свет | `/catalog/yuhi?light=day` | `yuhi-day-375.png`, `yuhi-day-768.png`, `yuhi-day-1440.png` |
-| Yuhi | Вечерний свет | `/catalog/yuhi?light=evening` | `yuhi-evening-375.png`, `yuhi-evening-768.png`, `yuhi-evening-1440.png` |
+| Каталог | Успех | `/catalog?state=success` или `/catalog` | `catalog-success-375.png`, `catalog-success-768.png`, `catalog-success-1024.png`, `catalog-success-1440.png` |
+| Shoji | Дневной свет | `/catalog/shoji?light=day` | `shoji-day-375.png`, `shoji-day-768.png`, `shoji-day-1024.png`, `shoji-day-1440.png` |
+| Shoji | Вечерний свет | `/catalog/shoji?light=evening` | `shoji-evening-375.png`, `shoji-evening-768.png`, `shoji-evening-1024.png`, `shoji-evening-1440.png` |
+| Yuhi | Дневной свет | `/catalog/yuhi?light=day` | `yuhi-day-375.png`, `yuhi-day-768.png`, `yuhi-day-1024.png`, `yuhi-day-1440.png` |
+| Yuhi | Вечерний свет | `/catalog/yuhi?light=evening` | `yuhi-evening-375.png`, `yuhi-evening-768.png`, `yuhi-evening-1024.png`, `yuhi-evening-1440.png` |
 
-В коллекции на главной доступны отдельные карточки Shoji и Yuhi со ссылками на их страницы. Страницы Shoji и Yuhi используют локальные описания и фотографии. Загрузка данных, пустая выдача и ошибки сети к ним неприменимы. Из каталога и страницы товара «Оставить заявку» открывает форму с названием выбранной модели. «Проверить данные» запускает локальную проверку полей.
+Коллекция начинается на `/#catalog`. На главной Shoji и Yuhi показаны последовательно, у каждой модели есть ссылка на её страницу. Главная и страницы моделей используют локальные данные, поэтому состояния загрузки, пустоты и ошибки сети к ним неприменимы. Каталог не содержит формы.
 
-Главная содержит статический рассказ о Shoji и не показывает загрузку, пустоту или ошибку получения данных. Для формы нужны только ошибка и успех отправки, её обычное состояние доступно по `/#inquiry`. Каталог не содержит формы. При обычном открытии `/` сайт использует сохранённый режим освещения или дневной режим по умолчанию. Явный параметр `light` задаёт режим для открытия указанного адреса.
+Кнопка «Заказать» ведёт к оформлению выбранной модели. Для демонстрации КТ-2 без Supabase есть отдельная форма `/order-preview`. Параметр `light` задаёт режим освещения, при его отсутствии используется сохранённый режим или дневной по умолчанию.
 
 [Все скриншоты КТ-2](docs/screens/) сняты Playwright в Chromium. Для повторной съёмки в macOS/Linux выполните `npm run build` и запустите `npm run start -- --hostname 127.0.0.1 --port 3100`. После установки Chromium во втором терминале выполните `MOKU_CAPTURE_SCREENS=1 npm run test:e2e -- kt2.spec.ts`.
 
@@ -88,3 +88,38 @@ npm run test:e2e
 Команда установки Chromium нужна перед первым запуском браузерных тестов. Playwright использует порт 3100.
 
 [Карта курса](docs/course-map.md)
+
+## КТ-3 · Подключение тестовой базы
+
+1. В отдельном тестовом проекте Supabase оставьте доступным вход по email и паролю. Создайте тестовые аккаунты клиента А, клиента Б и администратора через Dashboard. Роли новых пользователей по умолчанию клиентские.
+2. При настройке нового тестового проекта после согласования SQL примените [миграцию](supabase/migrations/20261217000100_moku_requests.sql) к проверенному тестовому проекту через Supabase CLI или SQL Editor. При использовании CLI сверьте привязку проекта и список миграций перед `supabase db push`.
+3. После согласования назначения роли выполните в SQL Editor запрос для UUID именно тестового администратора. Проверьте, что изменена одна строка.
+   ```sql
+   update public.profiles set role = 'admin'
+   where id = '<TEST_ADMIN_UUID>'::uuid and role = 'client'
+   returning id, role;
+   ```
+4. В собственном игнорируемом Git файле `.env.local` задайте `NEXT_PUBLIC_SUPABASE_URL` и `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, затем перезапустите приложение. Для production-сборки задайте значения до `npm run build`. Вводите тестовые пароли только в форме входа.
+5. Откройте `/account`, войдите каждым тестовым аккаунтом и выполните [проверки доступа](docs/security.md). После них запишите демонстрацию до пяти минут на коммите сдачи.
+
+| Экран | Состояние | Как открыть |
+| --- | --- | --- |
+| Вход | Гость / отправка / ошибка | `/account` после выхода. Отправьте форму или используйте неверный тестовый пароль. |
+| Кабинет клиента | Загрузка / пусто / список | `/account` под клиентом. Загрузка длится до ответа, пустота отображается у аккаунта без заявок. |
+| Кабинет администратора | Загрузка / пусто / список | `/account` под администратором. Пустота соответствует отсутствию заявок в тестовой БД. |
+| Кабинет | Ошибка загрузки / действие восстановления | Временно отключите доступ браузера к Supabase и нажмите «Обновить список». Восстановите подключение и повторите. |
+| Регистрация | Форма / отправка / ошибка / ожидание письма | `/account?mode=register` после выхода. |
+| Профиль | Просмотр и изменение имени | `/account?view=profile` после входа или через иконку профиля. |
+| Оформление заказа | Валидация / успешная запись / ошибка | «Новый заказ» в кабинете клиента либо `/account?order=1&lamp=yuhi` для Yuhi. Гость сначала войдёт или зарегистрируется. |
+
+Новые состояния отображают фактическую сессию и ответ базы. Схема описана в [docs/schema.md](docs/schema.md).
+
+Локальный тест политик можно выполнить без Supabase. Установите PGlite во временный каталог вне репозитория и передайте его ESM-файл команде `node tests/sql/moku-rls.mjs <TEMP_DIR>/node_modules/@electric-sql/pglite/dist/index.js`.
+
+### Вход и регистрация
+
+- Вход — `/account`, регистрация — `/account?mode=register`. По ссылке из формы заявки сохраняется выбор модели.
+- После регистрации откройте письмо Supabase Auth и завершите подтверждение. Для проверки нужен доступный тестовый ящик и разрешённый адрес возврата в **Authentication → URL Configuration**. Для писем на адреса вне команды встроенный SMTP Supabase следует заменить согласованным тестовым SMTP.
+- [Актуальные скриншоты КТ-3 на 375, 768, 1024 и 1440 px](docs/screens/kt3/collection-orders/).
+
+Текущий тестовый проект разрешает возврат на `http://127.0.0.1:3203/account*`. На этом адресе можно проверить переход из письма обратно к заявке. [Подготовка видео и критерии сдачи КТ-3](docs/kt3-demo.md).

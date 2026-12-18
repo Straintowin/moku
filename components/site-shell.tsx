@@ -21,7 +21,7 @@ export function SiteShell({ children, catalog = false, light }: {
       <script dangerouslySetInnerHTML={{ __html: restoreLight }} />
       <SiteHeader catalog={catalog} />
       {children}
-      <SiteFooter catalog={catalog} />
+      <SiteFooter />
     </div>
   );
 }

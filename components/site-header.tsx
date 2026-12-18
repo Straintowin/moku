@@ -1,14 +1,31 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 
 export function SiteHeader({ catalog = false }: { catalog?: boolean }) {
   const home = catalog ? "/" : "";
+  const pathname = usePathname();
+  const [section, setSection] = useState("");
+  const [profile, setProfile] = useState(false);
   const [evening, setEvening] = useState(false);
 
   useEffect(() => {
     setEvening(document.getElementById("top")?.dataset.light === "evening");
   }, []);
+
+  useEffect(() => {
+    const update = () => {
+      setSection(window.location.hash);
+      setProfile(new URLSearchParams(window.location.search).get("view") === "profile");
+    };
+    update();
+    window.addEventListener("hashchange", update);
+    return () => window.removeEventListener("hashchange", update);
+  }, [pathname]);
+
+  const collectionActive = pathname.startsWith("/catalog")
+    || (pathname === "/" && ["#catalog", "#shoji", "#yuhi"].includes(section));
 
   function toggleLight() {
     const mode = evening ? "day" : "evening";
@@ -25,11 +42,22 @@ export function SiteHeader({ catalog = false }: { catalog?: boolean }) {
     <header className="site-header">
       <div className="frame header-inner">
         <nav aria-label="Основная навигация">
-          <a href="/catalog">Каталог</a>
-          <a href={`${home}#about`}>О бренде</a>
-          <a href={`${home}#materials`}>Материалы</a>
+          <a href="/" aria-current={pathname === "/" && !collectionActive && section !== "#about" && section !== "#materials" ? "page" : undefined}>Главная</a>
+          <a href="/#catalog" aria-current={collectionActive ? "location" : undefined}>Каталог</a>
+          <a href={`${home}#about`} aria-current={pathname === "/" && section === "#about" ? "location" : undefined}>О бренде</a>
+          <a href={`${home}#materials`} aria-current={pathname === "/" && section === "#materials" ? "location" : undefined}>Материалы</a>
         </nav>
         <a className="wordmark" href="/" aria-label="MOKU — главная">MOKU</a>
+        <div className="header-utilities">
+          <nav className="account-links" aria-label="Заказы и профиль">
+            <a href="/account" aria-current={pathname === "/account" && !profile ? "page" : undefined}>Мои заказы</a>
+            <a className="account-nav" href="/account?view=profile" aria-current={pathname === "/account" && profile ? "page" : undefined} aria-label="Профиль">
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5">
+                <circle cx="12" cy="8" r="4" />
+                <path d="M4 22a8 8 0 0 1 16 0" />
+              </svg>
+            </a>
+          </nav>
         <button
           className="light-switch"
           type="button"
@@ -53,6 +81,7 @@ export function SiteHeader({ catalog = false }: { catalog?: boolean }) {
             <span>Вечерний свет</span>
           </span>
         </button>
+        </div>
       </div>
     </header>
   );
