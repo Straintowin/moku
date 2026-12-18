@@ -30,3 +30,24 @@ test("показывает загрузку, ошибку, тайм-аут и р
   answer(200, { message: "Напольный светильник.", lamp: { name: "Yuhi", href: "/catalog/yuhi" } });
   await expect(page.getByRole("status").getByRole("link", { name: "Yuhi" })).toHaveAttribute("href", "/catalog/yuhi");
 });
+
+test("показывает три воспроизводимых состояния по URL без обращения к модели", async ({ page }) => {
+  let requests = 0;
+  page.on("request", (request) => {
+    if (request.url().includes("/api/advisor")) requests += 1;
+  });
+  for (const [state, text] of [
+    ["loading", "Подбираем светильник…"],
+    ["error", "Помощник временно недоступен."],
+    ["timeout", "Ответ занял слишком много времени."],
+  ]) {
+    await page.goto(`/advisor?llm=${state}`);
+    const form = page.locator("form");
+    await expect(form.getByText(text, { exact: false })).toBeVisible();
+    await expect(form.getByRole("button", { name: "Подобрать светильник" })).toBeDisabled();
+    await form.getByRole("link", { name: "Вернуться к обычному запросу" }).click();
+    await expect(page).toHaveURL(/\/advisor$/);
+    await expect(page.locator("form").getByRole("button", { name: "Подобрать светильник" })).toBeEnabled();
+  }
+  expect(requests).toBe(0);
+});

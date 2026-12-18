@@ -50,7 +50,12 @@ export async function POST(request: Request) {
       const choice = typeof text === "string" ? parseAdvisorChoice(text) : undefined;
       if (choice) {
         const version = result.modelVersion;
-        return Response.json({ ...advisorReply(choice), model: typeof version === "string" && /^gemini-[a-z0-9.-]+$/.test(version) ? version : model });
+        const totalTokens = result.usageMetadata?.totalTokenCount;
+        return Response.json({
+          ...advisorReply(choice),
+          model: typeof version === "string" && /^gemini-[a-z0-9.-]+$/.test(version) ? version : model,
+          totalTokens: Number.isSafeInteger(totalTokens) && totalTokens >= 0 ? totalTokens : null,
+        });
       }
     } catch {
       // Allow one retry within the original deadline. Provider details stay private.

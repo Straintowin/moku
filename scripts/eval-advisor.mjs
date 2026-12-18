@@ -1,7 +1,8 @@
 import { readFile } from "node:fs/promises";
 import { setTimeout as pause } from "node:timers/promises";
 
-const cases = JSON.parse(await readFile(new URL("../docs/llm/cases.json", import.meta.url), "utf8"));
+const file = process.argv.includes("--supplemental") ? "supplemental-cases.json" : "cases.json";
+const cases = JSON.parse(await readFile(new URL(`../docs/llm/${file}`, import.meta.url), "utf8"));
 const base = new URL(process.env.MOKU_EVAL_URL || "http://127.0.0.1:3216");
 const target = new URL("/api/advisor", base);
 if (base.origin !== "https://moku-ten.vercel.app" && !(base.protocol === "http:" && base.hostname === "127.0.0.1")) {
@@ -30,7 +31,7 @@ async function run(item, attempt) {
   const record = {
     id: item.id, attempt, status, model: result.model ?? null, expected: item.expected,
     choice: result.choice ?? null, message: result.message ?? null, href: result.lamp?.href ?? null,
-    error: result.error ?? null, durationMs: Math.round(performance.now() - start), match,
+    error: result.error ?? null, tokens: result.totalTokens ?? null, durationMs: Math.round(performance.now() - start), match,
   };
   console.log(JSON.stringify(record));
   return record;
@@ -49,4 +50,4 @@ for (const item of cases.filter(({ id }) => first.find((record) => record.id ===
 const firstMatches = first.filter(({ match }) => match).length;
 const repeatMatches = repeats.filter(({ match }) => match).length;
 console.log(JSON.stringify({ firstMatches, total: first.length, repeatMatches, repeats: repeats.length }));
-if (firstMatches < 8 || repeatMatches !== repeats.length) process.exitCode = 1;
+if (firstMatches < Math.ceil(cases.length * 0.8) || repeatMatches !== repeats.length) process.exitCode = 1;

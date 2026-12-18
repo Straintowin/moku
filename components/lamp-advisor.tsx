@@ -9,13 +9,13 @@ type State =
   | { status: "idle" | "loading" | "error" | "timeout" }
   | { status: "success"; reply: Reply };
 
-export function LampAdvisor() {
-  const [state, setState] = useState<State>({ status: "idle" });
+export function LampAdvisor({ demo }: { demo?: "loading" | "error" | "timeout" }) {
+  const [state, setState] = useState<State>({ status: demo ?? "idle" });
   const loading = state.status === "loading";
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (loading) return;
+    if (loading || demo) return;
     const query = String(new FormData(event.currentTarget).get("query") ?? "").trim();
     if (!query) return;
     setState({ status: "loading" });
@@ -37,11 +37,12 @@ export function LampAdvisor() {
 
   return (
     <form className="account-dialog-fields" onSubmit={submit}>
+      {demo && <p>Демонстрация состояния. <a className="underline" href="/advisor">Вернуться к обычному запросу</a></p>}
       <label>
         Интерьер и предпочтения
         <textarea name="query" required maxLength={advisorMaxLength} rows={4} />
       </label>
-      <Button type="submit" disabled={loading}>Подобрать светильник</Button>
+      <Button type="submit" disabled={loading || !!demo}>Подобрать светильник</Button>
       {loading && <p role="status">Подбираем светильник…</p>}
       {state.status === "error" && <p role="alert">Помощник временно недоступен. Попробуйте ещё раз.</p>}
       {state.status === "timeout" && <p role="alert">Ответ занял слишком много времени. Попробуйте ещё раз.</p>}
