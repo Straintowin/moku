@@ -19,30 +19,42 @@ export async function POST(request: Request) {
   if (!apiKey || !/^gemini-[a-z0-9.-]+$/.test(model)) return error("unavailable", 503);
 
   const deadline = AbortSignal.timeout(timeoutMs);
-  try {
-    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-      signal: AbortSignal.any([request.signal, deadline]),
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: advisorInstructions }] },
-        contents: [{ role: "user", parts: [{ text: query }] }],
-        generationConfig: {
-          maxOutputTokens: 512,
-          responseMimeType: "application/json",
-          responseSchema: { type: "OBJECT", properties: { choice: { type: "STRING", enum: advisorChoices } }, required: ["choice"] },
-        },
-      }),
-    });
-    if (!response.ok) return error("unavailable", response.status === 429 ? 429 : 502);
-    const result = await response.json();
-    const text = result.candidates?.[0]?.content?.parts?.find(
-      (part: { text?: string; thought?: boolean }) => typeof part.text === "string" && !part.thought,
-    )?.text;
-    const choice = typeof text === "string" ? parseAdvisorChoice(text) : undefined;
-    if (!choice) return error("unavailable", 502);
-    return Response.json({ ...advisorReply(choice), model: result.modelVersion ?? model });
-  } catch {
-    return deadline.aborted ? error("timeout", 504) : error("unavailable", 502);
+  const signal = AbortSignal.any([request.signal, deadline]);
+  const payload = JSON.stringify({
+    systemInstruction: { parts: [{ text: advisorInstructions }] },
+    contents: [{ role: "user", parts: [{ text: query }] }],
+    generationConfig: {
+      maxOutputTokens: 512,
+      responseMimeType: "application/json",
+      responseSchema: { type: "OBJECT", properties: { choice: { type: "STRING", enum: advisorChoices } }, required: ["choice"] },
+    },
+  });
+
+  for (let attempt = 0; attempt < 2 && !signal.aborted; attempt += 1) {
+    try {
+      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+        redirect: "error",
+        signal,
+        body: payload,
+      });
+      if (response.status === 429) return error("unavailable", 429);
+      if (!response.ok && response.status < 500) return error("unavailable", 502);
+      if (!response.ok) continue;
+
+      const result = await response.json();
+      const text = result.candidates?.[0]?.content?.parts?.find(
+        (part: { text?: string; thought?: boolean }) => typeof part.text === "string" && !part.thought,
+      )?.text;
+      const choice = typeof text === "string" ? parseAdvisorChoice(text) : undefined;
+      if (choice) {
+        const version = result.modelVersion;
+        return Response.json({ ...advisorReply(choice), model: typeof version === "string" && /^gemini-[a-z0-9.-]+$/.test(version) ? version : model });
+      }
+    } catch {
+      // Allow one retry within the original deadline. Provider details stay private.
+    }
   }
+  return deadline.aborted ? error("timeout", 504) : error("unavailable", 502);
 }

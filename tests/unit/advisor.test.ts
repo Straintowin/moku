@@ -39,6 +39,21 @@ describe("advisor API", () => {
     );
   });
 
+  it("retries a temporary provider error once with the same deadline", async () => {
+    vi.stubEnv("GEMINI_API_KEY", "fake-test-key");
+    const provider = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json({}, { status: 503 }))
+      .mockResolvedValueOnce(Response.json({
+        candidates: [{ content: { parts: [{ text: '{"choice":"yuhi"}' }] } }],
+      }));
+    vi.stubGlobal("fetch", provider);
+    const response = await POST(request("Нужен напольный светильник"));
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ choice: "yuhi" });
+    expect(provider).toHaveBeenCalledTimes(2);
+    expect(provider.mock.calls[0][1]?.signal).toBe(provider.mock.calls[1][1]?.signal);
+  });
+
   it("reports a distinct error when the provider deadline expires", async () => {
     vi.stubEnv("GEMINI_API_KEY", "fake-test-key");
     vi.spyOn(AbortSignal, "timeout").mockReturnValue(AbortSignal.abort());
