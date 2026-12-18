@@ -1,0 +1,32 @@
+import { expect, test } from "@playwright/test";
+
+test("показывает загрузку, ошибку, тайм-аут и результат при повторе", async ({ page }) => {
+  let answer: (status: number, body: object) => void = () => {};
+  await page.route("**/api/advisor", async (route) => {
+    await new Promise<void>((resolve, reject) => {
+      answer = (status, json) => { route.fulfill({ status, json }).then(resolve, reject); };
+    });
+  });
+
+  await page.goto("/catalog");
+  await page.getByRole("link", { name: "Помощник по выбору светильника" }).click();
+  const description = page.getByRole("textbox", { name: "Интерьер и предпочтения" });
+  const submit = page.getByRole("button", { name: "Подобрать светильник" });
+  await description.fill("Высокий напольный светильник");
+  for (const [status, message] of [[502, "Помощник временно недоступен."], [504, "Ответ занял слишком много времени."]] as const) {
+    const request = page.waitForRequest("**/api/advisor");
+    await submit.click();
+    await request;
+    await expect(page.getByRole("status")).toHaveText("Подбираем светильник…");
+    await expect(submit).toBeDisabled();
+    answer(status, { error: status === 504 ? "timeout" : "unavailable" });
+    await expect(page.locator("form").getByRole("alert")).toContainText(message);
+    await expect(description).toHaveValue("Высокий напольный светильник");
+  }
+  const request = page.waitForRequest("**/api/advisor");
+  await submit.click();
+  await request;
+  await expect(page.getByRole("status")).toHaveText("Подбираем светильник…");
+  answer(200, { message: "Напольный светильник.", lamp: { name: "Yuhi", href: "/catalog/yuhi" } });
+  await expect(page.getByRole("status").getByRole("link", { name: "Yuhi" })).toHaveAttribute("href", "/catalog/yuhi");
+});

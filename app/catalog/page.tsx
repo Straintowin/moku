@@ -33,7 +33,10 @@ export default async function Catalog({ searchParams }: {
             <Button asChild><a href="/catalog">Повторить</a></Button>
           </section>
         ) : (
-          lamps.map((lamp) => <LampCard key={lamp.slug} lamp={lamp} placement="catalog" />)
+          <>
+            {lamps.map((lamp) => <LampCard key={lamp.slug} lamp={lamp} placement="catalog" />)}
+            <a className="underline" href="/advisor">Помощник по выбору светильника</a>
+          </>
         )}
       </main>
     </SiteShell>
