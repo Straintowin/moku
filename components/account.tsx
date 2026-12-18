@@ -144,7 +144,7 @@ export function Account({ initialLamp, lampName, registration, ordering, profile
   );
 }
 
-type DialogState = { action: "create" } | { action: "edit" | "delete"; request: RequestRow };
+type DialogState = { action: "create"; lampId: string } | { action: "edit" | "delete"; request: RequestRow };
 
 function RequestDialog({ children, title, busy, close }: {
   children: ReactNode;
@@ -183,7 +183,7 @@ function Dashboard({ user, initialLamp, ordering, profile, signingOut, signOut }
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [dialog, setDialog] = useState<DialogState | null>(ordering ? { action: "create" } : null);
+  const [dialog, setDialog] = useState<DialogState | null>(ordering ? { action: "create", lampId: initialLamp } : null);
   const [tab, setTab] = useState<"requests" | "profile">(profile ? "profile" : "requests");
   const [profileMessage, setProfileMessage] = useState<{ text: string; error: boolean }>();
   const displayName = typeof user.user_metadata.display_name === "string"
@@ -338,7 +338,7 @@ function Dashboard({ user, initialLamp, ordering, profile, signingOut, signOut }
         <section className="account-panel" aria-busy={loading}>
           <div className="account-list-heading">
             <h2>{title}</h2>
-            {data && !admin && <Button type="button" disabled={!canAct} onClick={() => open({ action: "create" })}>Новый заказ</Button>}
+            {data && !admin && <Button type="button" disabled={!canAct} onClick={() => open({ action: "create", lampId: "" })}>Новый заказ</Button>}
           </div>
           {notice && <p className="account-message" role="status">{notice}</p>}
           {error && (!dialog || admin) && <p className="account-message" role="alert">{error}</p>}
@@ -435,11 +435,11 @@ function Dashboard({ user, initialLamp, ordering, profile, signingOut, signOut }
             </div>
           ) : (
             <form className="account-dialog-fields" onSubmit={save}>
-              <RequestFieldsInput lamps={data.lamps} showName={dialog.action === "create" && !displayName} defaults={dialog.action === "edit" ? dialog.request : {
-                lamp_id: data.lamps.some((lamp) => lamp.id === initialLamp) ? initialLamp : "",
+              <RequestFieldsInput lamps={data.lamps} showName={dialog.action === "create" && !displayName} defaults={dialog.action === "create" ? {
+                lamp_id: data.lamps.some((lamp) => lamp.id === dialog.lampId) ? dialog.lampId : "",
                 name: displayName,
                 comment: "",
-              }} />
+              } : dialog.request} />
               {dialog.action === "create" && <p>{displayName ? `Имя для заказа — ${displayName}.` : "Имя сохранится в профиле для следующих заказов."}</p>}
               <div className="account-dialog-actions">
                 <Button type="button" variant="outline" disabled={busy} onClick={closeDialog}>Отмена</Button>
