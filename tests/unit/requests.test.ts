@@ -22,3 +22,16 @@ describe("request fields", () => {
     expect(validateRequest({ ...fields, comment: "a".repeat(1001) }, lamps)).toBeTruthy();
   });
 });
+
+describe("order acceptance boundaries", () => {
+  it("accepts the maximum allowed field lengths", () => {
+    expect(validateRequest({ lamp_id: "yuhi", name: "Я".repeat(100), comment: "а".repeat(1000) }, lamps)).toBeNull();
+  });
+
+  it("provides a precise validation error for each invalid field", () => {
+    const fields = { lamp_id: "yuhi", name: "Тест", comment: "" };
+    expect(validateRequest({ ...fields, lamp_id: "" }, lamps)).toBe("Выберите светильник.");
+    expect(validateRequest({ ...fields, name: "Я".repeat(101) }, lamps)).toBe("Укажите имя длиной до 100 символов.");
+    expect(validateRequest({ ...fields, comment: "а".repeat(1001) }, lamps)).toBe("Сократите комментарий до 1000 символов.");
+  });
+});
