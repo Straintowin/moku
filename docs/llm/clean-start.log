@@ -1,0 +1,138 @@
+Clean clone fd0af344f9b6d5cae0694fe147134e0b2d31313c
+v24.24.0
+11.21.3
+
+added 103 packages in 3s
+npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
+npm warn install-scripts   fsevents@2.3.3 (install: (install scripts present))
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+
+> technical-literacy-starter@1.0.0 typecheck
+> tsc --noEmit
+
+
+> technical-literacy-starter@1.0.0 test
+> vitest run
+
+
+ RUN  v4.1.12 <fresh-clone>
+
+
+ Test Files  3 passed (3)
+      Tests  10 passed (10)
+   Start at  20:58:13
+   Duration  849ms (transform 139ms, setup 0ms, import 193ms, tests 53ms, environment 0ms)
+
+
+> technical-literacy-starter@1.0.0 build
+> next build --webpack
+
+▲ Next.js 16.4.6 (webpack)
+✓ Running next.config.ts took 1704ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 2.9s
+  Running TypeScript ...
+  Finished TypeScript in 1565ms ...
+  Collecting page data using 7 workers ...
+  Generating static pages using 7 workers (0/9) ...
+  Generating static pages using 7 workers (2/9)
+  Generating static pages using 7 workers (4/9)
+  Generating static pages using 7 workers (6/9)
+✓ Generating static pages using 7 workers (9/9) in 104ms
+  Finalizing page optimization ...
+  Collecting build traces ...
+
+Route (app)
+┌ ƒ /
+├ ○ /_not-found
+├ ƒ /account
+├ ƒ /advisor
+├ ƒ /api/advisor
+├ ƒ /api/health
+├ ƒ /catalog
+├ ƒ /catalog/[slug]
+└ ƒ /order-preview
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+
+> technical-literacy-starter@1.0.0 test:e2e
+> playwright test
+
+[WebServer] (node:22232) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 58 tests using 1 worker
+
+(node:22233) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 [chromium] › tests/e2e/advisor.spec.ts:3:1 › показывает загрузку, ошибку, тайм-аут и результат при повторе (879ms)
+  ✓   2 [chromium] › tests/e2e/advisor.spec.ts:34:1 › показывает три воспроизводимых состояния по URL без обращения к модели (423ms)
+  ✓   3 [chromium] › tests/e2e/kt2.spec.ts:25:5 › shoji-day · 375px (155ms)
+  ✓   4 [chromium] › tests/e2e/kt2.spec.ts:25:5 › shoji-day · 768px (147ms)
+  ✓   5 [chromium] › tests/e2e/kt2.spec.ts:25:5 › shoji-day · 1024px (141ms)
+  ✓   6 [chromium] › tests/e2e/kt2.spec.ts:25:5 › shoji-day · 1440px (141ms)
+  ✓   7 [chromium] › tests/e2e/kt2.spec.ts:25:5 › shoji-evening · 375px (145ms)
+  ✓   8 [chromium] › tests/e2e/kt2.spec.ts:25:5 › shoji-evening · 768px (142ms)
+  ✓   9 [chromium] › tests/e2e/kt2.spec.ts:25:5 › shoji-evening · 1024px (147ms)
+  ✓  10 [chromium] › tests/e2e/kt2.spec.ts:25:5 › shoji-evening · 1440px (145ms)
+  ✓  11 [chromium] › tests/e2e/kt2.spec.ts:25:5 › yuhi-day · 375px (131ms)
+  ✓  12 [chromium] › tests/e2e/kt2.spec.ts:25:5 › yuhi-day · 768px (130ms)
+  ✓  13 [chromium] › tests/e2e/kt2.spec.ts:25:5 › yuhi-day · 1024px (130ms)
+  ✓  14 [chromium] › tests/e2e/kt2.spec.ts:25:5 › yuhi-day · 1440px (137ms)
+  ✓  15 [chromium] › tests/e2e/kt2.spec.ts:25:5 › yuhi-evening · 375px (133ms)
+  ✓  16 [chromium] › tests/e2e/kt2.spec.ts:25:5 › yuhi-evening · 768px (138ms)
+  ✓  17 [chromium] › tests/e2e/kt2.spec.ts:25:5 › yuhi-evening · 1024px (133ms)
+  ✓  18 [chromium] › tests/e2e/kt2.spec.ts:25:5 › yuhi-evening · 1440px (135ms)
+  ✓  19 [chromium] › tests/e2e/kt2.spec.ts:25:5 › home-day · 375px (177ms)
+  ✓  20 [chromium] › tests/e2e/kt2.spec.ts:25:5 › home-day · 768px (164ms)
+  ✓  21 [chromium] › tests/e2e/kt2.spec.ts:25:5 › home-day · 1024px (172ms)
+  ✓  22 [chromium] › tests/e2e/kt2.spec.ts:25:5 › home-day · 1440px (176ms)
+  ✓  23 [chromium] › tests/e2e/kt2.spec.ts:25:5 › home-evening · 375px (162ms)
+  ✓  24 [chromium] › tests/e2e/kt2.spec.ts:25:5 › home-evening · 768px (168ms)
+  ✓  25 [chromium] › tests/e2e/kt2.spec.ts:25:5 › home-evening · 1024px (169ms)
+  ✓  26 [chromium] › tests/e2e/kt2.spec.ts:25:5 › home-evening · 1440px (184ms)
+  ✓  27 [chromium] › tests/e2e/kt2.spec.ts:25:5 › home-form-error · 375px (139ms)
+  ✓  28 [chromium] › tests/e2e/kt2.spec.ts:25:5 › home-form-error · 768px (120ms)
+  ✓  29 [chromium] › tests/e2e/kt2.spec.ts:25:5 › home-form-error · 1024px (120ms)
+  ✓  30 [chromium] › tests/e2e/kt2.spec.ts:25:5 › home-form-error · 1440px (120ms)
+  ✓  31 [chromium] › tests/e2e/kt2.spec.ts:25:5 › home-form-success · 375px (116ms)
+  ✓  32 [chromium] › tests/e2e/kt2.spec.ts:25:5 › home-form-success · 768px (120ms)
+  ✓  33 [chromium] › tests/e2e/kt2.spec.ts:25:5 › home-form-success · 1024px (122ms)
+  ✓  34 [chromium] › tests/e2e/kt2.spec.ts:25:5 › home-form-success · 1440px (119ms)
+  ✓  35 [chromium] › tests/e2e/kt2.spec.ts:25:5 › catalog-loading · 375px (112ms)
+  ✓  36 [chromium] › tests/e2e/kt2.spec.ts:25:5 › catalog-empty · 375px (117ms)
+  ✓  37 [chromium] › tests/e2e/kt2.spec.ts:25:5 › catalog-error · 375px (116ms)
+  ✓  38 [chromium] › tests/e2e/kt2.spec.ts:25:5 › catalog-success · 375px (173ms)
+  ✓  39 [chromium] › tests/e2e/kt2.spec.ts:25:5 › catalog-success · 768px (173ms)
+  ✓  40 [chromium] › tests/e2e/kt2.spec.ts:25:5 › catalog-success · 1024px (177ms)
+  ✓  41 [chromium] › tests/e2e/kt2.spec.ts:25:5 › catalog-success · 1440px (170ms)
+  ✓  42 [chromium] › tests/e2e/kt2.spec.ts:132:1 › действия каталога возвращают к данным и заявке Shoji (444ms)
+  ✓  43 [chromium] › tests/e2e/kt2.spec.ts:147:5 › Yuhi · каталог, свет и заявка · 375 (516ms)
+  ✓  44 [chromium] › tests/e2e/kt2.spec.ts:147:5 › Yuhi · каталог, свет и заявка · 768 (533ms)
+  ✓  45 [chromium] › tests/e2e/kt2.spec.ts:147:5 › Yuhi · каталог, свет и заявка · 1024 (536ms)
+  ✓  46 [chromium] › tests/e2e/kt2.spec.ts:147:5 › Yuhi · каталог, свет и заявка · 1440 (537ms)
+  ✓  47 [chromium] › tests/e2e/kt2.spec.ts:147:5 › Shoji · каталог, свет и заявка · 375 (516ms)
+  ✓  48 [chromium] › tests/e2e/kt2.spec.ts:147:5 › Shoji · каталог, свет и заявка · 768 (519ms)
+  ✓  49 [chromium] › tests/e2e/kt2.spec.ts:147:5 › Shoji · каталог, свет и заявка · 1024 (547ms)
+  ✓  50 [chromium] › tests/e2e/kt2.spec.ts:147:5 › Shoji · каталог, свет и заявка · 1440 (543ms)
+  ✓  51 [chromium] › tests/e2e/live-credentials.spec.ts:6:1 › rejects unapproved origins and does not fill credentials after a redirect (71ms)
+  ✓  52 [chromium] › tests/e2e/live-credentials.spec.ts:19:1 › submits dummy credentials then clears the fields and sanitizes browser errors (99ms)
+  ✓  53 [chromium] › tests/e2e/start.spec.ts:3:1 › главная страница и навигация по разделам (542ms)
+  ✓  54 [chromium] › tests/e2e/start.spec.ts:35:1 › освещение переключается с клавиатуры без смещения и сохраняется (2.8s)
+  ✓  55 [chromium] › tests/e2e/start.spec.ts:66:1 › лампа и навигация помещаются на узких экранах (421ms)
+  ✓  56 [chromium] › tests/e2e/start.spec.ts:91:1 › форма на узком экране проверяет поля локально (291ms)
+  ✓  57 [chromium] › tests/e2e/start.spec.ts:111:1 › серверный маршрут доступен без ключей (24ms)
+  ✓  58 [chromium] › tests/e2e/start.spec.ts:117:1 › выбор модели сохраняется при переходе к оформлению (212ms)
+
+  58 passed (17.9s)
+
+Production-сборка чистого клона с подключённым существующим тестовым Supabase, без копирования зависимостей, .next или файлов настроек:
+/api/health: HTTP 200, ok=true
+Клиент А · вход, роль, перезагрузка и выход подтверждены
+Клиент Б · вход, роль, перезагрузка и выход подтверждены
+Администратор · вход, роль, перезагрузка и выход подтверждены

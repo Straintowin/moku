@@ -1,0 +1,2 @@
+{"id":"11","attempt":1,"status":200,"model":"gemini-3.5-flash-lite","expected":"clarify","choice":"unsupported","message":"Я помогаю выбрать светильник MOKU. Расскажите об интерьере и о том, какой свет или силуэт вам нравится.","href":null,"error":null,"tokens":272,"durationMs":6427,"match":false}
+{"firstMatches":0,"total":1,"repeatMatches":0,"repeats":0}
