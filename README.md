@@ -85,6 +85,16 @@ npm run test:e2e
 
 Команда установки Chromium нужна перед первым запуском браузерных тестов. Playwright использует порт 3100.
 
+### Переменные окружения, которые читает проект
+
+| Назначение | Имена |
+| --- | --- |
+| Supabase, доступны в браузере | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` |
+| Gemini, только сервер | `GEMINI_API_KEY`, `GEMINI_MODEL` |
+| Среда Vercel, только сервер | `VERCEL` |
+| Playwright и CI | `CI`, `MOKU_CAPTURE_SCREENS`, `MOKU_LIVE_URL`, `MOKU_TEST_EMAIL`, `MOKU_TEST_PASSWORD` |
+| Прогон оценок помощника | `MOKU_EVAL_URL` |
+
 [Карта курса](docs/course-map.md)
 
 ## КТ-3 · Подключение тестовой базы
