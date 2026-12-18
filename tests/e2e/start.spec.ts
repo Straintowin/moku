@@ -63,6 +63,30 @@ test("освещение переключается с клавиатуры бе
   await expect(page.locator("#top")).toHaveCSS("background-color", "rgb(242, 237, 227)");
 });
 
+test("переключатель ждёт гидратацию и принимает первый клик", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  let releaseScripts!: () => void;
+  const scriptsReady = new Promise<void>((resolve) => { releaseScripts = resolve; });
+  await page.route(/\/_next\/static\/.*\.js(?:\?|$)/, async (route) => {
+    await scriptsReady;
+    await route.continue();
+  });
+
+  const toggle = page.getByRole("switch");
+  try {
+    await page.goto("/catalog/shoji?light=day", { waitUntil: "commit" });
+    await expect(toggle).toBeDisabled();
+    await expect(page.locator(".evening-photo")).toHaveCSS("opacity", "0");
+  } finally {
+    releaseScripts();
+  }
+
+  await expect(toggle).toBeEnabled();
+  await toggle.click();
+  await expect(toggle).toBeChecked();
+  await expect(page.locator(".evening-photo")).toHaveCSS("opacity", "1");
+});
+
 test("лампа и навигация помещаются на узких экранах", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");

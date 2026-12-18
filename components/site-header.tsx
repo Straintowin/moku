@@ -8,7 +8,7 @@ export function SiteHeader({ catalog = false }: { catalog?: boolean }) {
   const pathname = usePathname();
   const [section, setSection] = useState("");
   const [profile, setProfile] = useState(false);
-  const [evening, setEvening] = useState(false);
+  const [evening, setEvening] = useState<boolean | null>(null);
 
   useEffect(() => {
     setEvening(document.getElementById("top")?.dataset.light === "evening");
@@ -63,7 +63,8 @@ export function SiteHeader({ catalog = false }: { catalog?: boolean }) {
           type="button"
           role="switch"
           aria-label="Вечерний свет"
-          aria-checked={evening}
+          aria-checked={evening ?? false}
+          disabled={evening === null}
           onClick={toggleLight}
         >
           <span className="light-label">
