@@ -1,7 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
 
-async function openYuhiOrder(page: Page) {
+import { orderTestOrigin, submitTestCredentials } from "./credentials";
+
+async function openYuhiOrder(page: Page, baseURL: string) {
+  const origin = orderTestOrigin(baseURL);
   const email = process.env.MOKU_TEST_EMAIL;
   const password = process.env.MOKU_TEST_PASSWORD;
   if (!email || !password) throw new Error("Set the local test client credentials before running the live suite.");
@@ -11,18 +14,19 @@ async function openYuhiOrder(page: Page) {
   await page.getByRole("link", { name: "Подробнее о Yuhi" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Yuhi" })).toBeVisible();
   await page.getByRole("link", { name: "Заказать", exact: false }).click();
-  await page.locator('input[name="email"]').fill(email);
-  await page.locator('input[name="password"]').fill(password);
-  await page.getByRole("button", { name: "Войти", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Войти", exact: true })).toBeEnabled();
+  if (!await submitTestCredentials(page, origin, { email, password })) {
+    throw new Error("The login form is unavailable on the expected MOKU origin.");
+  }
   const dialog = page.getByRole("dialog", { name: "Новый заказ" });
   await expect(dialog.getByRole("combobox", { name: "Светильник" })).toHaveValue("yuhi");
   return dialog;
 }
 
-test("оформляет Yuhi через Supabase и сохраняет карточку после перезагрузки", async ({ page }) => {
+test("оформляет Yuhi через Supabase и сохраняет карточку после перезагрузки", async ({ page, baseURL }) => {
   const comment = `Автотест КТ-4 ${randomUUID()}`;
   const card = page.getByRole("article").filter({ hasText: comment });
-  const dialog = await openYuhiOrder(page);
+  const dialog = await openYuhiOrder(page, baseURL!);
 
   try {
     const name = dialog.getByRole("textbox", { name: "Имя", exact: true });
@@ -47,8 +51,8 @@ test("оформляет Yuhi через Supabase и сохраняет карт
   }
 });
 
-test("новый заказ из кабинета не наследует Yuhi из закрытой формы", async ({ page }) => {
-  const fromProduct = await openYuhiOrder(page);
+test("новый заказ из кабинета не наследует Yuhi из закрытой формы", async ({ page, baseURL }) => {
+  const fromProduct = await openYuhiOrder(page, baseURL!);
   await fromProduct.getByRole("button", { name: "Отмена" }).click();
   await expect(page).toHaveURL(/\/account$/);
   await page.getByRole("button", { name: "Новый заказ" }).click();
