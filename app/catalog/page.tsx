@@ -34,8 +34,10 @@ export default async function Catalog({ searchParams }: {
           </section>
         ) : (
           <>
+            <Button asChild className="mt-4">
+              <a href="/advisor">Подобрать светильник с ИИ</a>
+            </Button>
             {lamps.map((lamp) => <LampCard key={lamp.slug} lamp={lamp} placement="catalog" />)}
-            <a className="underline" href="/advisor">Помощник по выбору светильника</a>
           </>
         )}
       </main>

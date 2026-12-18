@@ -8,8 +8,13 @@ test("показывает загрузку, ошибку, тайм-аут и р
     });
   });
 
-  await page.goto("/catalog");
-  await page.getByRole("link", { name: "Помощник по выбору светильника" }).click();
+  await page.goto("/");
+  await page.getByRole("contentinfo").getByRole("link", { name: "Каталог" }).click();
+  await expect(page).toHaveURL(/\/catalog$/);
+  const advisorLink = page.getByRole("link", { name: "Подобрать светильник с ИИ" });
+  await expect(advisorLink).toHaveAttribute("href", "/advisor");
+  await advisorLink.click();
+  await expect(page).toHaveURL(/\/advisor$/);
   const description = page.getByRole("textbox", { name: "Интерьер и предпочтения" });
   const submit = page.getByRole("button", { name: "Подобрать светильник" });
   await description.fill("Высокий напольный светильник");
