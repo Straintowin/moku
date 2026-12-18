@@ -1,0 +1,164 @@
+Fresh Git clone · 8a725e9f5968f77e96c8cff1ff027ba4dc6acea0
+v24.24.0
+
+> technical-literacy-starter@1.0.0 typecheck
+> tsc --noEmit
+
+
+> technical-literacy-starter@1.0.0 test
+> vitest run
+
+
+ RUN  v4.1.12 <fresh-clone>
+
+
+ Test Files  2 passed (2)
+      Tests  5 passed (5)
+   Start at  18:37:51
+   Duration  144ms (transform 40ms, setup 0ms, import 71ms, tests 21ms, environment 0ms)
+
+
+> technical-literacy-starter@1.0.0 build
+> next build --webpack
+
+▲ Next.js 16.4.6 (webpack)
+✓ Running next.config.ts took 59ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 3.0s
+  Running TypeScript ...
+  Finished TypeScript in 1544ms ...
+  Collecting page data using 7 workers ...
+  Generating static pages using 7 workers (0/7) ...
+  Generating static pages using 7 workers (1/7)
+  Generating static pages using 7 workers (3/7)
+  Generating static pages using 7 workers (5/7)
+✓ Generating static pages using 7 workers (7/7) in 146ms
+  Finalizing page optimization ...
+  Collecting build traces ...
+
+Route (app)
+┌ ƒ /
+├ ○ /_not-found
+├ ƒ /account
+├ ƒ /api/health
+├ ƒ /catalog
+├ ƒ /catalog/[slug]
+└ ƒ /order-preview
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+
+> technical-literacy-starter@1.0.0 test:e2e
+> playwright test
+
+[WebServer] (node:13881) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 56 tests using 1 worker
+
+(node:13882) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 [chromium] › tests/e2e/kt2.spec.ts:25:5 › shoji-day · 375px (533ms)
+  ✓   2 [chromium] › tests/e2e/kt2.spec.ts:25:5 › shoji-day · 768px (157ms)
+  ✓   3 [chromium] › tests/e2e/kt2.spec.ts:25:5 › shoji-day · 1024px (146ms)
+  ✓   4 [chromium] › tests/e2e/kt2.spec.ts:25:5 › shoji-day · 1440px (143ms)
+  ✓   5 [chromium] › tests/e2e/kt2.spec.ts:25:5 › shoji-evening · 375px (160ms)
+  ✓   6 [chromium] › tests/e2e/kt2.spec.ts:25:5 › shoji-evening · 768px (161ms)
+  ✓   7 [chromium] › tests/e2e/kt2.spec.ts:25:5 › shoji-evening · 1024px (151ms)
+  ✓   8 [chromium] › tests/e2e/kt2.spec.ts:25:5 › shoji-evening · 1440px (163ms)
+  ✓   9 [chromium] › tests/e2e/kt2.spec.ts:25:5 › yuhi-day · 375px (134ms)
+  ✓  10 [chromium] › tests/e2e/kt2.spec.ts:25:5 › yuhi-day · 768px (135ms)
+  ✓  11 [chromium] › tests/e2e/kt2.spec.ts:25:5 › yuhi-day · 1024px (147ms)
+  ✓  12 [chromium] › tests/e2e/kt2.spec.ts:25:5 › yuhi-day · 1440px (149ms)
+  ✓  13 [chromium] › tests/e2e/kt2.spec.ts:25:5 › yuhi-evening · 375px (153ms)
+  ✓  14 [chromium] › tests/e2e/kt2.spec.ts:25:5 › yuhi-evening · 768px (148ms)
+  ✓  15 [chromium] › tests/e2e/kt2.spec.ts:25:5 › yuhi-evening · 1024px (140ms)
+  ✓  16 [chromium] › tests/e2e/kt2.spec.ts:25:5 › yuhi-evening · 1440px (143ms)
+  ✓  17 [chromium] › tests/e2e/kt2.spec.ts:25:5 › home-day · 375px (217ms)
+  ✓  18 [chromium] › tests/e2e/kt2.spec.ts:25:5 › home-day · 768px (181ms)
+  ✓  19 [chromium] › tests/e2e/kt2.spec.ts:25:5 › home-day · 1024px (182ms)
+  ✓  20 [chromium] › tests/e2e/kt2.spec.ts:25:5 › home-day · 1440px (164ms)
+  ✓  21 [chromium] › tests/e2e/kt2.spec.ts:25:5 › home-evening · 375px (169ms)
+  ✓  22 [chromium] › tests/e2e/kt2.spec.ts:25:5 › home-evening · 768px (165ms)
+  ✓  23 [chromium] › tests/e2e/kt2.spec.ts:25:5 › home-evening · 1024px (171ms)
+  ✓  24 [chromium] › tests/e2e/kt2.spec.ts:25:5 › home-evening · 1440px (176ms)
+  ✓  25 [chromium] › tests/e2e/kt2.spec.ts:25:5 › home-form-error · 375px (137ms)
+  ✓  26 [chromium] › tests/e2e/kt2.spec.ts:25:5 › home-form-error · 768px (119ms)
+  ✓  27 [chromium] › tests/e2e/kt2.spec.ts:25:5 › home-form-error · 1024px (120ms)
+  ✓  28 [chromium] › tests/e2e/kt2.spec.ts:25:5 › home-form-error · 1440px (123ms)
+  ✓  29 [chromium] › tests/e2e/kt2.spec.ts:25:5 › home-form-success · 375px (117ms)
+  ✓  30 [chromium] › tests/e2e/kt2.spec.ts:25:5 › home-form-success · 768px (117ms)
+  ✓  31 [chromium] › tests/e2e/kt2.spec.ts:25:5 › home-form-success · 1024px (121ms)
+  ✓  32 [chromium] › tests/e2e/kt2.spec.ts:25:5 › home-form-success · 1440px (119ms)
+  ✓  33 [chromium] › tests/e2e/kt2.spec.ts:25:5 › catalog-loading · 375px (115ms)
+  ✓  34 [chromium] › tests/e2e/kt2.spec.ts:25:5 › catalog-empty · 375px (120ms)
+  ✓  35 [chromium] › tests/e2e/kt2.spec.ts:25:5 › catalog-error · 375px (121ms)
+  ✓  36 [chromium] › tests/e2e/kt2.spec.ts:25:5 › catalog-success · 375px (176ms)
+  ✓  37 [chromium] › tests/e2e/kt2.spec.ts:25:5 › catalog-success · 768px (183ms)
+  ✓  38 [chromium] › tests/e2e/kt2.spec.ts:25:5 › catalog-success · 1024px (192ms)
+  ✓  39 [chromium] › tests/e2e/kt2.spec.ts:25:5 › catalog-success · 1440px (184ms)
+  ✓  40 [chromium] › tests/e2e/kt2.spec.ts:132:1 › действия каталога возвращают к данным и заявке Shoji (503ms)
+  ✓  41 [chromium] › tests/e2e/kt2.spec.ts:147:5 › Yuhi · каталог, свет и заявка · 375 (538ms)
+  ✓  42 [chromium] › tests/e2e/kt2.spec.ts:147:5 › Yuhi · каталог, свет и заявка · 768 (538ms)
+  ✓  43 [chromium] › tests/e2e/kt2.spec.ts:147:5 › Yuhi · каталог, свет и заявка · 1024 (540ms)
+  ✓  44 [chromium] › tests/e2e/kt2.spec.ts:147:5 › Yuhi · каталог, свет и заявка · 1440 (541ms)
+  ✓  45 [chromium] › tests/e2e/kt2.spec.ts:147:5 › Shoji · каталог, свет и заявка · 375 (518ms)
+  ✓  46 [chromium] › tests/e2e/kt2.spec.ts:147:5 › Shoji · каталог, свет и заявка · 768 (511ms)
+  ✓  47 [chromium] › tests/e2e/kt2.spec.ts:147:5 › Shoji · каталог, свет и заявка · 1024 (538ms)
+  ✓  48 [chromium] › tests/e2e/kt2.spec.ts:147:5 › Shoji · каталог, свет и заявка · 1440 (538ms)
+  ✓  49 [chromium] › tests/e2e/live-credentials.spec.ts:6:1 › rejects unapproved origins and does not fill credentials after a redirect (91ms)
+  ✓  50 [chromium] › tests/e2e/live-credentials.spec.ts:19:1 › submits dummy credentials then clears the fields and sanitizes browser errors (100ms)
+  ✓  51 [chromium] › tests/e2e/start.spec.ts:3:1 › главная страница и навигация по разделам (564ms)
+  ✓  52 [chromium] › tests/e2e/start.spec.ts:35:1 › освещение переключается с клавиатуры без смещения и сохраняется (2.9s)
+  ✓  53 [chromium] › tests/e2e/start.spec.ts:66:1 › лампа и навигация помещаются на узких экранах (361ms)
+  ✓  54 [chromium] › tests/e2e/start.spec.ts:91:1 › форма на узком экране проверяет поля локально (278ms)
+  ✓  55 [chromium] › tests/e2e/start.spec.ts:111:1 › серверный маршрут доступен без ключей (26ms)
+  ✓  56 [chromium] › tests/e2e/start.spec.ts:117:1 › выбор модели сохраняется при переходе к оформлению (210ms)
+
+  56 passed (17.1s)
+
+> technical-literacy-starter@1.0.0 build
+> next build --webpack
+
+▲ Next.js 16.4.6 (webpack)
+- Environments: .env.local
+✓ Running next.config.ts took 63ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 2.5s
+  Running TypeScript ...
+  Finished TypeScript in 1193ms ...
+  Collecting page data using 7 workers ...
+  Generating static pages using 7 workers (0/7) ...
+  Generating static pages using 7 workers (1/7)
+  Generating static pages using 7 workers (3/7)
+  Generating static pages using 7 workers (5/7)
+✓ Generating static pages using 7 workers (7/7) in 184ms
+  Finalizing page optimization ...
+  Collecting build traces ...
+
+Route (app)
+┌ ƒ /
+├ ○ /_not-found
+├ ƒ /account
+├ ƒ /api/health
+├ ƒ /catalog
+├ ƒ /catalog/[slug]
+└ ƒ /order-preview
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+
+Running 2 tests using 1 worker
+
+(node:14039) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/live/orders.spec.ts:26:1 › оформляет Yuhi через Supabase и сохраняет карточку после перезагрузки (6.4s)
+  ✓  2 tests/live/orders.spec.ts:54:1 › новый заказ из кабинета не наследует Yuhi из закрытой формы (2.9s)
+
+  2 passed (10.2s)
