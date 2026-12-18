@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { advisorMaxLength } from "@/lib/advisor";
 
@@ -11,11 +11,14 @@ type State =
 
 export function LampAdvisor({ demo }: { demo?: "loading" | "error" | "timeout" }) {
   const [state, setState] = useState<State>({ status: demo ?? "idle" });
+  const [ready, setReady] = useState(false);
   const loading = state.status === "loading";
+
+  useEffect(() => { setReady(true); }, []);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (loading || demo) return;
+    if (!ready || loading || demo) return;
     const query = String(new FormData(event.currentTarget).get("query") ?? "").trim();
     if (!query) return;
     setState({ status: "loading" });
@@ -36,13 +39,13 @@ export function LampAdvisor({ demo }: { demo?: "loading" | "error" | "timeout" }
   }
 
   return (
-    <form className="account-dialog-fields" onSubmit={submit}>
+    <form className="account-dialog-fields" method="post" onSubmit={submit}>
       {demo && <p>Демонстрация состояния. <a className="underline" href="/advisor">Вернуться к обычному запросу</a></p>}
       <label>
         Интерьер и предпочтения
         <textarea name="query" required maxLength={advisorMaxLength} rows={4} />
       </label>
-      <Button type="submit" disabled={loading || !!demo}>Подобрать светильник</Button>
+      <Button type="submit" disabled={!ready || loading || !!demo}>Подобрать светильник</Button>
       {loading && <p role="status">Подбираем светильник…</p>}
       {state.status === "error" && <p role="alert">Помощник временно недоступен. Попробуйте ещё раз.</p>}
       {state.status === "timeout" && <p role="alert">Ответ занял слишком много времени. Попробуйте ещё раз.</p>}

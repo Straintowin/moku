@@ -51,3 +51,15 @@ test("показывает три воспроизводимых состоян�
   }
   expect(requests).toBe(0);
 });
+
+test("блокирует отправку до подключения обработчика формы", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
+  try {
+    const page = await context.newPage();
+    await page.goto("/advisor");
+    await expect(page.locator("form")).toHaveAttribute("method", "post");
+    await expect(page.getByRole("button", { name: "Подобрать светильник" })).toBeDisabled();
+  } finally {
+    await context.close();
+  }
+});
