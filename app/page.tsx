@@ -26,6 +26,11 @@ export default async function Home({ searchParams }: {
                   <div className="hero-title">
                     <p className="eyebrow">{String(index + 1).padStart(2, "0")} / Коллекция светильников</p>
                     <Title id={`title-${item.slug}`} className="collection-model-title">{item.name}</Title>
+                    {index === 0 && (
+                      <Button asChild className="mt-4 font-editorial">
+                        <a href="/advisor"><span aria-hidden="true">✦</span> Подобрать светильник с ИИ</a>
+                      </Button>
+                    )}
                   </div>
                   <div className="hero-description">
                     <p>{index === 0 ? "Светильник, вдохновлённый японскими бумажными перегородками и культурой мягкого света." : item.description}</p>

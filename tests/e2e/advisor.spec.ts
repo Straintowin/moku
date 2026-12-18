@@ -1,5 +1,17 @@
 import { expect, test } from "@playwright/test";
 
+test("кнопка ИИ на главной полностью видна без прокрутки", async ({ page }) => {
+  for (const [width, height] of [[320, 568], [375, 667], [1440, 900]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    const button = page.getByRole("link", { name: "Подобрать светильник с ИИ", exact: true });
+    await expect(button).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    await button.click();
+    await expect(page).toHaveURL(/\/advisor$/);
+  }
+});
+
 test("показывает загрузку, ошибку, тайм-аут и результат при повторе", async ({ page }) => {
   let answer: (status: number, body: object) => void = () => {};
   await page.route("**/api/advisor", async (route) => {
