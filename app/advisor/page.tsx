@@ -9,7 +9,7 @@ export default async function AdvisorPage({ searchParams }: {
   const { llm } = await searchParams;
   const demo = llm === "loading" || llm === "error" || llm === "timeout" ? llm : undefined;
   return (
-    <SiteShell catalog>
+    <SiteShell>
       <main className="frame account-page">
         <section className="account-auth">
           <h1>Помощник по выбору светильника</h1>

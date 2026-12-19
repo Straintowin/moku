@@ -1,3 +1,4 @@
+import { Arrow } from "@/components/ui/arrow";
 import { redirect } from "next/navigation";
 import { lamps } from "@/lib/lamps";
 import { CollectionIndex } from "@/components/collection-index";
@@ -36,7 +37,7 @@ export default async function Home({ searchParams }: {
                     <p>{index === 0 ? "Светильник, вдохновлённый японскими бумажными перегородками и культурой мягкого света." : item.description}</p>
                     <div className="hero-actions">
                       <Button asChild>
-                        <a href={`/catalog/${item.slug}`} aria-label={`Подробнее о ${item.name}`}>Подробнее <span aria-hidden="true">↗</span></a>
+                        <a href={`/catalog/${item.slug}`} aria-label={`Подробнее о ${item.name}`}>Подробнее <Arrow /></a>
                       </Button>
                       <Button asChild variant="outline">
                         <a href={`/account?order=1&lamp=${item.slug}`} aria-label={`Заказать ${item.name}`}>Заказать</a>

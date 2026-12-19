@@ -11,7 +11,7 @@ export default async function Catalog({ searchParams }: {
   const { state } = await searchParams;
 
   return (
-    <SiteShell catalog>
+    <SiteShell>
       <main className="frame content-section catalog-page">
         <p className="eyebrow">MOKU</p>
         <h1 className="catalog-title">Коллекция светильников</h1>
@@ -37,7 +37,9 @@ export default async function Catalog({ searchParams }: {
             <Button asChild className="mt-4">
               <a href="/advisor">Подобрать светильник с ИИ</a>
             </Button>
-            {lamps.map((lamp) => <LampCard key={lamp.slug} lamp={lamp} placement="catalog" />)}
+            <div className="catalog-grid">
+              {lamps.map((lamp) => <LampCard key={lamp.slug} lamp={lamp} placement="catalog" />)}
+            </div>
           </>
         )}
       </main>

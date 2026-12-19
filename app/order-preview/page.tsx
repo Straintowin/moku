@@ -8,7 +8,7 @@ export default async function OrderPreview({ searchParams }: {
   const { form, lamp } = await searchParams;
   const selected = lamps.find((model) => model.slug === lamp);
   return (
-    <SiteShell catalog>
+    <SiteShell>
       <main className="frame account-page">
         <section className="account-auth">
           <h1>Проверка данных заказа</h1>

@@ -1,13 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 
-export function SiteHeader({ catalog = false }: { catalog?: boolean }) {
-  const home = catalog ? "/" : "";
+export function SiteHeader() {
+  const menu = useRef<HTMLDialogElement>(null);
   const pathname = usePathname();
-  const [section, setSection] = useState("");
-  const [profile, setProfile] = useState(false);
   const [evening, setEvening] = useState<boolean | null>(null);
 
   useEffect(() => {
@@ -15,17 +13,18 @@ export function SiteHeader({ catalog = false }: { catalog?: boolean }) {
   }, []);
 
   useEffect(() => {
-    const update = () => {
-      setSection(window.location.hash);
-      setProfile(new URLSearchParams(window.location.search).get("view") === "profile");
-    };
-    update();
-    window.addEventListener("hashchange", update);
-    return () => window.removeEventListener("hashchange", update);
-  }, [pathname]);
+    const desktop = matchMedia("(min-width: 60.001rem)");
+    const close = () => menu.current?.close();
+    desktop.addEventListener("change", close);
+    return () => desktop.removeEventListener("change", close);
+  }, []);
 
-  const collectionActive = pathname.startsWith("/catalog")
-    || (pathname === "/" && ["#catalog", "#shoji", "#yuhi"].includes(section));
+  const links = (
+    <>
+      <a href="/" aria-current={pathname === "/" ? "page" : undefined}>Главная</a>
+      <a href="/catalog" aria-current={pathname.startsWith("/catalog") ? "location" : undefined}>Каталог</a>
+    </>
+  );
 
   function toggleLight() {
     const mode = evening ? "day" : "evening";
@@ -41,47 +40,51 @@ export function SiteHeader({ catalog = false }: { catalog?: boolean }) {
   return (
     <header className="site-header">
       <div className="frame header-inner">
-        <nav aria-label="Основная навигация">
-          <a href="/" aria-current={pathname === "/" && !collectionActive && section !== "#about" && section !== "#materials" ? "page" : undefined}>Главная</a>
-          <a href="/#catalog" aria-current={collectionActive ? "location" : undefined}>Каталог</a>
-          <a href={`${home}#about`} aria-current={pathname === "/" && section === "#about" ? "location" : undefined}>О бренде</a>
-          <a href={`${home}#materials`} aria-current={pathname === "/" && section === "#materials" ? "location" : undefined}>Материалы</a>
-        </nav>
+        <nav aria-label="Основная навигация">{links}</nav>
+        <button className="menu-trigger" aria-label="Открыть меню" aria-haspopup="dialog" aria-controls="mobile-menu" onClick={() => menu.current?.showModal()}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h20M2 17h20" /></svg>
+        </button>
+        <dialog id="mobile-menu" ref={menu} aria-label="Меню" onClick={event => {
+          if (event.target === event.currentTarget && event.clientX > event.currentTarget.getBoundingClientRect().right) menu.current?.close();
+        }}>
+          <button aria-label="Закрыть меню" onClick={() => menu.current?.close()}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" /></svg>
+          </button>
+          <nav aria-label="Мобильная навигация" onClick={() => menu.current?.close()}>
+            {links}
+            <a href="/advisor" aria-current={pathname === "/advisor" ? "page" : undefined}>Подобрать светильник с ИИ</a>
+          </nav>
+        </dialog>
         <a className="wordmark" href="/" aria-label="MOKU — главная">MOKU</a>
         <div className="header-utilities">
-          <nav className="account-links" aria-label="Заказы и профиль">
-            <a href="/account" aria-current={pathname === "/account" && !profile ? "page" : undefined}>Мои заказы</a>
-            <a className="account-nav" href="/account?view=profile" aria-current={pathname === "/account" && profile ? "page" : undefined} aria-label="Профиль">
-              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5">
-                <circle cx="12" cy="8" r="4" />
-                <path d="M4 22a8 8 0 0 1 16 0" />
+          <button
+            className="light-switch"
+            type="button"
+            role="switch"
+            aria-label="Вечерний свет"
+            aria-checked={evening ?? false}
+            disabled={evening === null}
+            onClick={toggleLight}
+          >
+            <span className="light-label">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="5" />
+                <path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2.1 2.1m11.4 11.4 2.1 2.1m0-15.6-2.1 2.1M6.3 17.7l-2.1 2.1" />
               </svg>
-            </a>
-          </nav>
-        <button
-          className="light-switch"
-          type="button"
-          role="switch"
-          aria-label="Вечерний свет"
-          aria-checked={evening ?? false}
-          disabled={evening === null}
-          onClick={toggleLight}
-        >
-          <span className="light-label">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="12" cy="12" r="5" />
-              <path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2.1 2.1m11.4 11.4 2.1 2.1m0-15.6-2.1 2.1M6.3 17.7l-2.1 2.1" />
+            </span>
+            <span className="switch-track" />
+            <span className="light-label">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M15 2a10 10 0 1 1-12 14A10 10 0 0 0 15 2Z" />
+              </svg>
+            </span>
+          </button>
+          <a className="account-nav" href="/account" aria-current={pathname === "/account" ? "page" : undefined} aria-label="Профиль">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5">
+              <circle cx="12" cy="8" r="4" />
+              <path d="M4 22a8 8 0 0 1 16 0" />
             </svg>
-            <span>Дневной свет</span>
-          </span>
-          <span className="switch-track" />
-          <span className="light-label">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M15 2a10 10 0 1 1-12 14A10 10 0 0 0 15 2Z" />
-            </svg>
-            <span>Вечерний свет</span>
-          </span>
-        </button>
+          </a>
         </div>
       </div>
     </header>

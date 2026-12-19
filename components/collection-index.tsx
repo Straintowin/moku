@@ -14,7 +14,9 @@ export function CollectionIndex({ models }: { models: { slug: string; name: stri
     if (!collection || !nav) return;
     let frame = 0;
     function update() {
-      const center = window.innerHeight / 2;
+      frame = 0;
+      const header = document.querySelector(".site-header")?.getBoundingClientRect().bottom ?? 0;
+      const center = (window.innerHeight + header) / 2;
       const bounds = collection!.getBoundingClientRect();
       setVisible(bounds.top <= center && bounds.bottom > center);
       const index = sections.findIndex((section) => {
@@ -24,8 +26,7 @@ export function CollectionIndex({ models }: { models: { slug: string; name: stri
       if (index >= 0) setActive(index);
     }
     function schedule() {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(update);
+      if (!frame) frame = requestAnimationFrame(update);
     }
     update();
     window.addEventListener("scroll", schedule, { passive: true });

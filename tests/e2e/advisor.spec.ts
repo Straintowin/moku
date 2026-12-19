@@ -21,7 +21,7 @@ test("показывает загрузку, ошибку, тайм-аут и р
   });
 
   await page.goto("/");
-  await page.getByRole("contentinfo").getByRole("link", { name: "Каталог" }).click();
+  await page.getByRole("banner").getByRole("link", { name: "Каталог" }).click();
   await expect(page).toHaveURL(/\/catalog$/);
   const advisorLink = page.getByRole("link", { name: "Подобрать светильник с ИИ" });
   await expect(advisorLink).toHaveAttribute("href", "/advisor");

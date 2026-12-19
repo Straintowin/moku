@@ -10,21 +10,24 @@ test("главная страница и навигация по раздела�
     ["О бренде", "about"],
     ["Материалы", "materials"],
   ]) {
-    await navigation.getByRole("link", { name: link }).click();
-    await expect(page).toHaveURL(new RegExp(`#${target}$`));
+    await expect(navigation.getByRole("link", { name: link })).toHaveCount(0);
+    await page.goto(`/#${target}`);
     await expect(page.locator(`#${target} h2`)).toBeInViewport();
   }
 
   await navigation.getByRole("link", { name: "Каталог" }).click();
-  await expect(page).toHaveURL(/#catalog$/);
+  await expect(page).toHaveURL(/\/catalog$/);
   await expect(navigation.getByRole("link", { name: "Каталог" })).toHaveAttribute("aria-current", "location");
+  await navigation.getByRole("link", { name: "Главная" }).click();
+  await expect(page).toHaveURL("/");
   const index = page.getByRole("navigation", { name: "Модели коллекции" });
   await expect(index.getByRole("link")).toHaveCount(2);
   await index.getByRole("link", { name: "02 — Yuhi" }).click();
   await expect(page).toHaveURL(/#yuhi$/);
   await expect(index.getByRole("link", { name: "02 — Yuhi" })).toHaveAttribute("aria-current", "location");
   await expect(page.getByRole("heading", { name: "Yuhi", exact: true })).toBeInViewport();
-  await page.locator("#shoji").evaluate(el => el.scrollIntoView());
+  await index.getByRole("link", { name: "01 — Shoji" }).click();
+  await expect(page).toHaveURL(/#shoji$/);
   await expect(index.getByRole("link", { name: "01 — Shoji" })).toHaveAttribute("aria-current", "location");
   await page.locator("#materials").evaluate(el => el.scrollIntoView());
   await expect(index).toHaveAttribute("data-visible", "false");
@@ -90,9 +93,15 @@ test("переключатель ждёт гидратацию и принима
 test("лампа и навигация помещаются на узких экранах", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [820, 1180], [1024, 768]]) {
+  for (const [width, height] of [[320, 568], [375, 812], [390, 844], [768, 1024], [820, 1180], [1024, 768], [1440, 900]]) {
     await page.setViewportSize({ width, height });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    await page.evaluate(() => document.fonts.ready);
+    const logo = (await page.locator("header .wordmark").boundingBox())!;
+    const toggle = (await page.getByRole("switch").boundingBox())!;
+    expect(Math.abs(logo.x + logo.width / 2 - width / 2)).toBeLessThan(1);
+    expect(logo.x + logo.width).toBeLessThanOrEqual(toggle.x);
+    expect(toggle.x + toggle.width).toBeLessThanOrEqual((await page.locator(".account-nav").boundingBox())!.x);
     const lamp = await page.locator("#shoji .lighting-preview").boundingBox();
     const index = await page.locator(".section-index").boundingBox();
     const description = await page.locator("#shoji .hero-description p").boundingBox();
@@ -146,4 +155,24 @@ test("выбор модели сохраняется при переходе к 
   await expect(page.getByRole("textbox", { name: /Комментарий/ })).toHaveValue("Shoji");
   await page.getByRole("textbox", { name: /Комментарий/ }).fill("Shoji для кабинета");
   await expect(page.getByRole("textbox", { name: /Комментарий/ })).toHaveValue("Shoji для кабинета");
+});
+
+test("мобильное меню закрывается четырьмя способами и блокирует прокрутку", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const trigger = page.getByRole("button", { name: "Открыть меню" });
+  const menu = page.getByRole("dialog", { name: "Меню" });
+  for (const action of ["escape", "close", "outside", "link"]) {
+    await trigger.click();
+    await expect(menu).toBeVisible();
+    await expect(page.locator("html")).toHaveCSS("overflow", "hidden");
+    await expect(menu.getByRole("link")).toHaveCount(3);
+    if (action === "escape") await page.keyboard.press("Escape");
+    if (action === "close") await menu.getByRole("button").click();
+    if (action === "outside") await page.mouse.click(380, 420);
+    if (action === "link") await menu.getByRole("link", { name: /с ИИ/ }).click();
+    await expect(menu).toBeHidden();
+    await expect(page.locator("html")).not.toHaveCSS("overflow", "hidden");
+  }
+  await expect(page).toHaveURL(/\/advisor$/);
 });

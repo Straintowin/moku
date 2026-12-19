@@ -93,7 +93,7 @@ for (const scenario of scenarios) {
             && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
         }
         for (const selectors of [
-          [".header-inner > nav", ".header-inner .wordmark", ".account-links", ".light-switch"],
+          [".header-inner > nav", ".header-inner .wordmark", ".menu-trigger", ".account-nav", ".light-switch"],
           [".hero-title .collection-model-title", ".hero-description p", ".hero-description a", ".hero-inner > .lighting-preview", ".section-index", ".hero-foot"],
           [".lamp-card .product-photo", ".lamp-card .editorial-copy"],
         ]) {
@@ -158,8 +158,9 @@ for (const lamp of ["Yuhi", "Shoji"]) {
       await page.getByRole("switch").click();
       await expect(page.locator(".evening-photo")).toHaveCSS("opacity", "1");
       expect(await page.locator(".evening-photo").boundingBox()).toEqual(bounds);
+      if (width <= 960) await page.getByRole("button", { name: "Открыть меню" }).click();
       await page.getByRole("banner").getByRole("link", { name: "Каталог" }).click();
-      await expect(page).toHaveURL(/#catalog$/);
+      await expect(page).toHaveURL(/\/catalog$/);
       await page.getByRole("link", { name: `Подробнее о ${lamp}` }).click();
       await page.getByRole("article").getByRole("link", { name: "Заказать" }).click();
       await expect(page.getByRole("textbox", { name: /Комментарий/ })).toHaveValue(lamp);

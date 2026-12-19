@@ -1,3 +1,4 @@
+import { Arrow } from "@/components/ui/arrow";
 import { LightingPreview } from "@/components/lighting-preview";
 import { Button } from "@/components/ui/button";
 import { lamps, type Lamp } from "@/lib/lamps";
@@ -18,10 +19,12 @@ export function LampCard({ lamp = lamps[0], placement = "catalog" }: {
         <Heading className={product ? "catalog-title" : undefined}>{lamp.name}</Heading>
         <p>{lamp.description}</p>
         {!product && (
-          <a className="underline" href={`/catalog/${lamp.slug}`}>Подробнее о {lamp.name}</a>
+          <Button asChild variant="outline">
+            <a href={`/catalog/${lamp.slug}`}>Подробнее о {lamp.name} <Arrow /></a>
+          </Button>
         )}
         <Button asChild>
-          <a href={`/account?order=1&lamp=${lamp.slug}`}>Заказать <span aria-hidden="true">↗</span></a>
+          <a href={`/account?order=1&lamp=${lamp.slug}`}>Заказать <Arrow /></a>
         </Button>
       </div>
     </article>

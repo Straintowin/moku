@@ -109,7 +109,7 @@ export function Account({ initialLamp, lampName, registration, ordering, profile
   if (session) return (
     <>
       {error && <p role="alert" className="account-message">{error}</p>}
-      <Dashboard key={session.user.id} user={session.user} initialLamp={initialLamp} ordering={ordering} profile={profile} signingOut={pending} signOut={signOut} />
+      <Dashboard key={session.user.id} user={session.user} initialLamp={initialLamp} ordering={ordering} signingOut={pending} signOut={signOut} />
     </>
   );
 
@@ -170,11 +170,10 @@ function RequestDialog({ children, title, busy, close }: {
   );
 }
 
-function Dashboard({ user, initialLamp, ordering, profile, signingOut, signOut }: {
+function Dashboard({ user, initialLamp, ordering, signingOut, signOut }: {
   user: Session["user"];
   initialLamp: string;
   ordering: boolean;
-  profile: boolean;
   signingOut: boolean;
   signOut: () => Promise<void>;
 }) {
@@ -184,7 +183,6 @@ function Dashboard({ user, initialLamp, ordering, profile, signingOut, signOut }
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [dialog, setDialog] = useState<DialogState | null>(ordering ? { action: "create", lampId: initialLamp } : null);
-  const [tab, setTab] = useState<"requests" | "profile">(profile ? "profile" : "requests");
   const [profileMessage, setProfileMessage] = useState<{ text: string; error: boolean }>();
   const displayName = typeof user.user_metadata.display_name === "string"
     ? user.user_metadata.display_name.trim().slice(0, 100)
@@ -312,32 +310,9 @@ function Dashboard({ user, initialLamp, ordering, profile, signingOut, signOut }
 
   return (
     <section className="account-dashboard">
-      <header className="account-heading">
-        <h1>{admin ? "Управление заказами" : displayName ? `Здравствуйте, ${displayName}` : "Добро пожаловать в MOKU"}</h1>
-      </header>
-      <nav className="account-tabs" aria-label="Навигация кабинета">
-        <button type="button" aria-current={tab === "requests" ? "page" : undefined} onClick={() => setTab("requests")}>{title}</button>
-        <button type="button" aria-current={tab === "profile" ? "page" : undefined} onClick={() => setTab("profile")}>Профиль</button>
-        <button type="button" disabled={signingOut || busy} onClick={signOut}>Выйти</button>
-      </nav>
-      {tab === "profile" ? (
-        <section className="account-panel">
-          <h2>Профиль</h2>
-          <dl className="account-profile">
-            <dt>Электронная почта</dt><dd>{user.email}</dd>
-            <dt>Роль</dt><dd>{data ? (admin ? "Администратор" : "Клиент") : (loading ? "Загрузка…" : "Недоступна")}</dd>
-          </dl>
-          <form className="account-dialog-fields" onSubmit={saveName}>
-            <label>Имя для заказов<input key={displayName} name="display_name" defaultValue={displayName} required maxLength={100} autoComplete="name" /></label>
-            <Button type="submit" disabled={!canAct}>Сохранить имя</Button>
-            {profileMessage && <p role={profileMessage.error ? "alert" : "status"}>{profileMessage.text}</p>}
-          </form>
-          {error && <p role="alert">{error}</p>}
-        </section>
-      ) : (
         <section className="account-panel" aria-busy={loading}>
           <div className="account-list-heading">
-            <h2>{title}</h2>
+            <h1>{title}</h1>
             {data && !admin && <Button type="button" disabled={!canAct} onClick={() => open({ action: "create", lampId: "" })}>Новый заказ</Button>}
           </div>
           {notice && <p className="account-message" role="status">{notice}</p>}
@@ -361,7 +336,7 @@ function Dashboard({ user, initialLamp, ordering, profile, signingOut, signOut }
                 <div className="account-state">
                   <h3>{!admin ? "У вас пока нет заказов" : filter === "all" ? "Заказов пока нет" : "Заказов с таким статусом нет"}</h3>
                   <p>{!admin ? "Выберите светильник и оформите первый заказ." : "Новые заказы появятся здесь после обновления списка."}</p>
-                  {!admin && <a href="/#catalog" className="underline">Открыть каталог</a>}
+                  {!admin && <a href="/catalog" className="underline">Открыть каталог</a>}
                   {admin && filter !== "all" && <button type="button" className="underline" onClick={() => setFilter("all")}>Сбросить фильтр</button>}
                 </div>
               )}
@@ -414,7 +389,20 @@ function Dashboard({ user, initialLamp, ordering, profile, signingOut, signOut }
             </>
           )}
         </section>
-      )}
+        <section className="account-panel">
+          <h2>Мой профиль</h2>
+          <dl className="account-profile">
+            <dt>Электронная почта</dt><dd>{user.email}</dd>
+            <dt>Роль</dt><dd>{data ? (admin ? "Администратор" : "Клиент") : (loading ? "Загрузка…" : "Недоступна")}</dd>
+          </dl>
+          <form className="account-dialog-fields" onSubmit={saveName}>
+            <label>Имя для заказов<input key={displayName} name="display_name" defaultValue={displayName} required maxLength={100} autoComplete="name" /></label>
+            <Button type="submit" disabled={!canAct}>Сохранить имя</Button>
+            {profileMessage && <p role={profileMessage.error ? "alert" : "status"}>{profileMessage.text}</p>}
+          </form>
+          <Button variant="outline" disabled={signingOut || busy} onClick={signOut}>Выйти</Button>
+        </section>
+
       {dialog && data?.role === "client" && (
         <RequestDialog
           title={dialog.action === "delete" ? "Удалить заказ?" : dialog.action === "edit" ? "Редактировать заказ" : "Новый заказ"}

@@ -15,7 +15,7 @@ export default async function Product({ params, searchParams }: Props) {
   const { light } = await searchParams;
 
   return (
-    <SiteShell catalog light={light === "day" || light === "evening" ? light : undefined}>
+    <SiteShell light={light === "day" || light === "evening" ? light : undefined}>
       <main className="frame catalog-page">
         <LampCard lamp={lamp} placement="product" />
       </main>
